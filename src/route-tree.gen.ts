@@ -9,32 +9,47 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from "./routes/__root"
-import { Route as ShareRouteImport } from "./routes/_share"
-import { Route as AuthedRouteImport } from "./routes/_authed"
 import { Route as AuthRouteImport } from "./routes/_auth"
-import { Route as AuthedIndexRouteImport } from "./routes/_authed/index"
-import { Route as AuthedStorageRouteImport } from "./routes/_authed/storage"
-import { Route as AuthedSettingsRouteImport } from "./routes/_authed/settings"
-import { Route as AuthedViewRouteImport } from "./routes/_authed/$view"
+import { Route as AuthedRouteImport } from "./routes/_authed"
+import { Route as ShareRouteImport } from "./routes/_share"
 import { Route as AuthLoginRouteImport } from "./routes/_auth/login"
-import { Route as ShareShareIdRouteImport } from "./routes/_share/share.$id"
+import { Route as AuthedIndexRouteImport } from "./routes/_authed/index"
+import { Route as AuthedViewRouteImport } from "./routes/_authed/$view"
+import { Route as AuthedSettingsRouteImport } from "./routes/_authed/settings"
+import { Route as AuthedStorageRouteImport } from "./routes/_authed/storage"
 import { Route as AuthedSettingsTabIdRouteImport } from "./routes/_authed/settings.$tabId"
+import { Route as ShareShareIdRouteImport } from "./routes/_share/share.$id"
 
-const ShareRoute = ShareRouteImport.update({
-  id: "/_share",
+const AuthRoute = AuthRouteImport.update({
+  id: "/_auth",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: "/_authed",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: "/_auth",
+const ShareRoute = ShareRouteImport.update({
+  id: "/_share",
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: "/login",
+  path: "/login",
+  getParentRoute: () => AuthRoute,
+} as any).lazy(() => import("./routes/_auth/login.lazy").then((d) => d.Route))
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: "/",
   path: "/",
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedViewRoute = AuthedViewRouteImport.update({
+  id: "/$view",
+  path: "/$view",
+  getParentRoute: () => AuthedRoute,
+} as any).lazy(() => import("./routes/_authed/$view.lazy").then((d) => d.Route))
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedStorageRoute = AuthedStorageRouteImport.update({
@@ -44,21 +59,11 @@ const AuthedStorageRoute = AuthedStorageRouteImport.update({
 } as any).lazy(() =>
   import("./routes/_authed/storage.lazy").then((d) => d.Route),
 )
-const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
-  getParentRoute: () => AuthedRoute,
+const AuthedSettingsTabIdRoute = AuthedSettingsTabIdRouteImport.update({
+  id: "/$tabId",
+  path: "/$tabId",
+  getParentRoute: () => AuthedSettingsRoute,
 } as any)
-const AuthedViewRoute = AuthedViewRouteImport.update({
-  id: "/$view",
-  path: "/$view",
-  getParentRoute: () => AuthedRoute,
-} as any).lazy(() => import("./routes/_authed/$view.lazy").then((d) => d.Route))
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: "/login",
-  path: "/login",
-  getParentRoute: () => AuthRoute,
-} as any).lazy(() => import("./routes/_auth/login.lazy").then((d) => d.Route))
 const ShareShareIdRoute = ShareShareIdRouteImport.update({
   id: "/share/$id",
   path: "/share/$id",
@@ -66,11 +71,6 @@ const ShareShareIdRoute = ShareShareIdRouteImport.update({
 } as any).lazy(() =>
   import("./routes/_share/share.$id.lazy").then((d) => d.Route),
 )
-const AuthedSettingsTabIdRoute = AuthedSettingsTabIdRouteImport.update({
-  id: "/$tabId",
-  path: "/$tabId",
-  getParentRoute: () => AuthedSettingsRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof AuthedIndexRoute
@@ -144,11 +144,11 @@ export interface RootRouteChildren {
 
 declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    "/_share": {
-      id: "/_share"
+    "/_auth": {
+      id: "/_auth"
       path: ""
       fullPath: "/"
-      preLoaderRoute: typeof ShareRouteImport
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/_authed": {
@@ -158,32 +158,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/_auth": {
-      id: "/_auth"
+    "/_share": {
+      id: "/_share"
       path: ""
       fullPath: "/"
-      preLoaderRoute: typeof AuthRouteImport
+      preLoaderRoute: typeof ShareRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/_auth/login": {
+      id: "/_auth/login"
+      path: "/login"
+      fullPath: "/login"
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
     }
     "/_authed/": {
       id: "/_authed/"
       path: "/"
       fullPath: "/"
       preLoaderRoute: typeof AuthedIndexRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    "/_authed/storage": {
-      id: "/_authed/storage"
-      path: "/storage"
-      fullPath: "/storage"
-      preLoaderRoute: typeof AuthedStorageRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    "/_authed/settings": {
-      id: "/_authed/settings"
-      path: "/settings"
-      fullPath: "/settings"
-      preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
     "/_authed/$view": {
@@ -193,19 +186,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthedViewRouteImport
       parentRoute: typeof AuthedRoute
     }
-    "/_auth/login": {
-      id: "/_auth/login"
-      path: "/login"
-      fullPath: "/login"
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
+    "/_authed/settings": {
+      id: "/_authed/settings"
+      path: "/settings"
+      fullPath: "/settings"
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    "/_share/share/$id": {
-      id: "/_share/share/$id"
-      path: "/share/$id"
-      fullPath: "/share/$id"
-      preLoaderRoute: typeof ShareShareIdRouteImport
-      parentRoute: typeof ShareRoute
+    "/_authed/storage": {
+      id: "/_authed/storage"
+      path: "/storage"
+      fullPath: "/storage"
+      preLoaderRoute: typeof AuthedStorageRouteImport
+      parentRoute: typeof AuthedRoute
     }
     "/_authed/settings/$tabId": {
       id: "/_authed/settings/$tabId"
@@ -213,6 +206,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/settings/$tabId"
       preLoaderRoute: typeof AuthedSettingsTabIdRouteImport
       parentRoute: typeof AuthedSettingsRoute
+    }
+    "/_share/share/$id": {
+      id: "/_share/share/$id"
+      path: "/share/$id"
+      fullPath: "/share/$id"
+      preLoaderRoute: typeof ShareShareIdRouteImport
+      parentRoute: typeof ShareRoute
     }
   }
 }

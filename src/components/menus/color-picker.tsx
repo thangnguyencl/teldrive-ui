@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@tw-material/react";
 import TablerColorPicker from "~icons/tabler/color-picker";
 import { HexColorPicker } from "react-colorful";
+import { t } from "@/i18n";
 
 interface ColorPickerMenuProps {
   color: string;
@@ -12,7 +13,7 @@ export const ColorPickerMenu = memo(({ color, setColor }: ColorPickerMenuProps) 
     <Popover placement="left-start" offset={16}>
       <PopoverTrigger>
         <Button
-          title="Choose Color"
+          title={t("chooseColor")}
           variant="filledTonal"
           isIconOnly
           className="min-w-10 size-10 rounded-xl bg-secondary-container text-on-secondary-container"

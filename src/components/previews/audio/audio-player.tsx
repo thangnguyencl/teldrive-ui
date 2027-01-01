@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { Button, Slider } from "@tw-material/react";
 import IconPauseCircle from "~icons/ic/round-pause-circle";
 import IconPlayCircle from "~icons/ic/round-play-circle";
@@ -31,7 +32,7 @@ const AudioCover = memo(() => {
   return (
     <div className="relative col-span-6 md:col-span-5 grid">
       <img
-        alt="Album cover"
+        alt={t("albumCover")}
         className={clsx(
           "rounded-large row-span-full col-span-full transition  aspect-square"
         )}
@@ -117,7 +118,7 @@ const AudioDurationSlider = memo(() => {
       <Slider
         ref={sliderRef}
         size="sm"
-        aria-label="progress"
+        aria-label={t("progress")}
         value={currentTime}
         maxValue={duration}
         minValue={0}
@@ -149,7 +150,7 @@ const VolumeSlider = memo(() => {
 
   return (
     <Slider
-      aria-label="Volume"
+      aria-label={t("volume")}
       size="sm"
       value={volume}
       maxValue={1}

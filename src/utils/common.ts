@@ -1,6 +1,7 @@
 import type { Session } from "@/types";
 import { partial } from "filesize";
 import { useSettingsStore } from "./stores/settings";
+import { t } from "@/i18n";
 
 export const navigateToExternalUrl = (url: string, shouldOpenNewTab = true) => {
   if (shouldOpenNewTab) {
@@ -12,7 +13,7 @@ export const navigateToExternalUrl = (url: string, shouldOpenNewTab = true) => {
 
 export const chainLinks = (path: string) => {
   let pathsoFar = "/";
-  const chains = [["My Drive", pathsoFar]] as Array<[string, string]>;
+  const chains = [[t("navMyDrive"), pathsoFar]] as Array<[string, string]>;
   if (!path || path === "/") {
     return chains;
   }

@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 export type FieldType =
   | "text"
   | "number"
@@ -46,48 +48,48 @@ export const generalSettingsConfig: SettingFieldConfig<SettingValue>[] = [
   {
     key: "uploadConcurrency",
     type: "number",
-    label: "Concurrency",
-    description: "Concurrent Part Uploads",
+    label: t("fieldUploadConcurrency"),
+    description: t("fieldUploadConcurrencyDesc"),
     defaultValue: 4,
     category: "upload",
   },
   {
     key: "uploadRetries",
     type: "number",
-    label: "Upload Retries",
-    description: "Number of retries for each part upload",
+    label: t("fieldUploadRetries"),
+    description: t("fieldUploadRetriesDesc"),
     defaultValue: 3,
     category: "upload",
   },
   {
     key: "uploadRetryDelay",
     type: "number",
-    label: "Upload Retry Delay",
-    description: "Delay between retries in milliseconds",
+    label: t("fieldUploadRetryDelay"),
+    description: t("fieldUploadRetryDelayDesc"),
     defaultValue: 1000,
     category: "upload",
   },
   {
     key: "resizerHost",
     type: "url",
-    label: "Resizer Host",
-    description: "Image Resize Host to resize images",
+    label: t("fieldResizerHost"),
+    description: t("fieldResizerHostDesc"),
     placeholder: "https://resizer.example.com",
     category: "other",
   },
   {
     key: "pageSize",
     type: "number",
-    label: "Page Size",
-    description: "Number of items per page",
+    label: t("fieldPageSize"),
+    description: t("fieldPageSizeDesc"),
     defaultValue: 500,
     category: "display",
   },
   {
     key: "splitFileSize",
     type: "select",
-    label: "Split File Size",
-    description: "Split File Size for multipart uploads",
+    label: t("fieldSplitFileSize"),
+    description: t("fieldSplitFileSizeDesc"),
     options: splitFileSizes,
     defaultValue: splitFileSizes[1].value,
     category: "upload",
@@ -95,24 +97,24 @@ export const generalSettingsConfig: SettingFieldConfig<SettingValue>[] = [
   {
     key: "encryptFiles",
     type: "switch",
-    label: "Encrypt Files",
-    description: "Encrypt Files before uploading",
+    label: t("fieldEncryptFiles"),
+    description: t("fieldEncryptFilesDesc"),
     defaultValue: false,
     category: "upload",
   },
   {
     key: "randomChunking",
     type: "switch",
-    label: "Random Chunking",
-    description: "Randomize Names of File Chunks",
+    label: t("fieldRandomChunking"),
+    description: t("fieldRandomChunkingDesc"),
     defaultValue: true,
     category: "upload",
   },
   {
     key: "rcloneProxy",
     type: "url",
-    label: "Rclone Media Proxy",
-    description: "Play Files directly from Rclone Webdav",
+    label: t("fieldRcloneProxy"),
+    description: t("fieldRcloneProxyDesc"),
     placeholder: "http://localhost:8080",
     category: "other",
   },
@@ -155,19 +157,19 @@ export function getSettingsValues(): Settings {
 
 export const categoryConfig = {
   upload: {
-    title: "Uploads",
-    description: "Configure upload behavior",
+    title: t("settingsUploads"),
+    description: t("settingsUploadsDesc"),
   },
   display: {
-    title: "Display",
-    description: "Customize how content is displayed",
+    title: t("settingsDisplay"),
+    description: t("settingsDisplayDesc"),
   },
   security: {
-    title: "Security",
-    description: "Configure security options",
+    title: t("settingsSecurity"),
+    description: t("settingsSecurityDesc"),
   },
   other: {
-    title: "Other",
-    description: "Other Options",
+    title: t("settingsOther"),
+    description: t("settingsOtherDesc"),
   },
 } as const;

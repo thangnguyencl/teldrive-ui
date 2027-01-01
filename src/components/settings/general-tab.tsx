@@ -6,6 +6,7 @@ import { Button } from "@tw-material/react";
 import { generalSettingsConfig, categoryConfig } from "@/config/settings";
 import { SettingsField } from "./settings-field";
 import { useSettingsStore } from "@/utils/stores/settings";
+import { t } from "@/i18n";
 
 import IcBaselineCloudUpload from "~icons/ic/baseline-cloud-upload";
 import IcBaselineSettings from "~icons/ic/baseline-settings";
@@ -77,7 +78,7 @@ export const GeneralTab = memo(() => {
           startContent={<IcBaselineRestore className="size-5" />}
           onPress={resetSettings}
         >
-          Reset All Settings
+          {t("resetAllSettings")}
         </Button>
       </div>
     </div>

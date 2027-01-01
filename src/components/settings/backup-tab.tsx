@@ -1,0 +1,382 @@
+import { memo, useCallback, useRef, useState } from "react";
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@tw-material/react";
+import toast from "react-hot-toast";
+import IcBaselineBackup from "~icons/ic/baseline-backup";
+import IcBaselineRestore from "~icons/ic/baseline-restore";
+import IcBaselineDownload from "~icons/ic/baseline-download";
+import IcBaselineUpload from "~icons/ic/baseline-upload";
+import clsx from "clsx";
+
+import { $api } from "@/utils/api";
+import { t } from "@/i18n";
+import type { components } from "@/lib/api";
+import { scrollbarClasses } from "@/utils/classes";
+
+type BackupPreview = components["schemas"]["BackupPreview"];
+type BackupImportReport = components["schemas"]["BackupImportReport"];
+type ChannelAccess = components["schemas"]["ChannelAccess"];
+
+function formatBytes(n: number): string {
+  if (!n || n <= 0) return "0 MB";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let size = n;
+  let i = 0;
+  while (size >= 1024 && i < units.length - 1) {
+    size /= 1024;
+    i++;
+  }
+  return `${size.toFixed(size >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const data = (await res.json()) as { message?: string };
+    if (data?.message) return data.message;
+  } catch {
+    // not json
+  }
+  return res.statusText || fallback;
+}
+
+const ChannelRow = ({ c }: { c: ChannelAccess }) => (
+  <div className="flex items-start justify-between gap-3 px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/30">
+    <div className="min-w-0">
+      <p className="text-sm font-medium text-on-surface truncate">
+        {c.channel_name || t("backupChannelUnknown")} · ID {c.channel_id}
+      </p>
+      {c.error && <p className="text-xs text-error break-words">{c.error}</p>}
+    </div>
+    <span
+      className={clsx(
+        "text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap",
+        c.accessible
+          ? "bg-secondary-container text-on-secondary-container"
+          : "bg-error-container text-on-error-container",
+      )}
+    >
+      {c.accessible ? t("backupChannelOk") : t("backupChannelMissing")}
+    </span>
+  </div>
+);
+
+const BackupTab = memo(() => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<BackupPreview | null>(null);
+  const [report, setReport] = useState<BackupImportReport | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isPreLoading, setIsPreLoading] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const exportBundle = $api.useMutation("post", "/backup/export");
+
+  const onExport = useCallback(async () => {
+    setIsExporting(true);
+    try {
+      const res = await fetch("/api/backup/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ include_secrets: false }),
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupExportFailed")));
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = /filename="([^"]+)"/.exec(cd);
+      const filename = match ? match[1] : "teldrive-backup.tar.gz";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success(t("backupExported"));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupExportFailed"));
+    } finally {
+      setIsExporting(false);
+    }
+  }, []);
+
+  const onPickFile = useCallback(async (file: File | null) => {
+    setSelectedFile(file);
+    setPreview(null);
+    setReport(null);
+    if (!file) return;
+    setIsPreLoading(true);
+    try {
+      const res = await fetch("/api/backup/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/gzip" },
+        body: file,
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupPreviewFailed")));
+      }
+      const data = (await res.json()) as BackupPreview;
+      setPreview(data);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupPreviewFailed"));
+    } finally {
+      setIsPreLoading(false);
+    }
+  }, []);
+
+  const onImport = useCallback(async () => {
+    if (!selectedFile) return;
+    setConfirmOpen(false);
+    setIsImporting(true);
+    try {
+      const res = await fetch("/api/backup/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/gzip" },
+        body: selectedFile,
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupImportFailed")));
+      }
+      const data = (await res.json()) as BackupImportReport;
+      setReport(data);
+      toast.success(t("backupImported"));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupImportFailed"));
+    } finally {
+      setIsImporting(false);
+    }
+  }, [selectedFile]);
+
+  const incompatible = preview && !preview.compatible;
+  const missingChannels = preview?.channel_access?.filter((c) => !c.accessible) ?? [];
+  const missingSession = preview && !preview.has_telegram_session;
+
+  return (
+    <div className={clsx("flex flex-col gap-6 p-4 h-full overflow-y-auto", scrollbarClasses)}>
+      {/* Export */}
+      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-4">
+        <div className="flex items-start gap-4">
+          <div className="p-3 rounded-2xl bg-secondary-container">
+            <IcBaselineBackup className="size-6 text-on-secondary-container" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xl font-semibold mb-1">{t("backupExportTitle")}</h3>
+            <p className="text-sm text-on-surface-variant">{t("backupExportDesc")}</p>
+          </div>
+        </div>
+        <p className="text-xs text-on-surface-variant">{t("backupExportNote")}</p>
+        <Button
+          variant="filledTonal"
+          className="self-start"
+          isLoading={isExporting || exportBundle.isPending}
+          startContent={<IcBaselineDownload className="size-5" />}
+          onPress={onExport}
+        >
+          {isExporting ? t("backupExporting") : t("backupExportButton")}
+        </Button>
+      </div>
+
+      {/* Import */}
+      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-4">
+        <div className="flex items-start gap-4">
+          <div className="p-3 rounded-2xl bg-secondary-container">
+            <IcBaselineRestore className="size-6 text-on-secondary-container" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xl font-semibold mb-1">{t("backupImportTitle")}</h3>
+            <p className="text-sm text-on-surface-variant">{t("backupImportDesc")}</p>
+          </div>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".tar.gz,.tgz,application/gzip"
+          className="hidden"
+          onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
+        />
+        <Button
+          variant="filledTonal"
+          className="self-start"
+          startContent={<IcBaselineUpload className="size-5" />}
+          isDisabled={isPreLoading || isImporting}
+          onPress={() => fileInputRef.current?.click()}
+        >
+          {selectedFile ? t("backupChangeFile") : t("backupChooseFile")}
+        </Button>
+
+        {selectedFile && (
+          <p className="text-sm text-on-surface">
+            {t("backupSelectedFile")}: <span className="font-medium">{selectedFile.name}</span> (
+            {formatBytes(selectedFile.size)})
+          </p>
+        )}
+        {isPreLoading && <p className="text-sm text-on-surface-variant">{t("backupPreviewLoading")}</p>}
+
+        {preview && (
+          <div className="flex flex-col gap-4 mt-2">
+            <div
+              className={clsx(
+                "rounded-2xl p-4 border text-sm",
+                incompatible
+                  ? "bg-error-container/40 border-error/40 text-on-error-container"
+                  : "bg-secondary-container/40 border-secondary-container text-on-surface",
+              )}
+            >
+              <p className="font-semibold mb-1">
+                {incompatible ? t("backupIncompatible") : t("backupCompatible")}
+              </p>
+              {preview.message && <p className="break-words">{preview.message}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Stat label={t("backupStatFolders")} value={String(preview.folder_count)} />
+              <Stat label={t("backupStatFiles")} value={String(preview.file_count)} />
+              <Stat label={t("backupStatSize")} value={formatBytes(preview.total_size)} />
+              <Stat
+                label={t("backupStatSchema")}
+                value={`v${preview.manifest.schema_version}`}
+              />
+            </div>
+
+            <div className="text-sm text-on-surface-variant">
+              <p>
+                {t("backupExportedAt")}:{" "}
+                <span className="text-on-surface">
+                  {new Date(preview.manifest.exported_at).toLocaleString()}
+                </span>
+              </p>
+              {preview.source_user_name && (
+                <p>
+                  {t("backupSourceUser")}:{" "}
+                  <span className="text-on-surface">{preview.source_user_name}</span>
+                  {preview.source_user_id ? ` (ID ${preview.source_user_id})` : ""}
+                </p>
+              )}
+              <p>
+                {t("backupTargetUser")}:{" "}
+                <span className="text-on-surface">{t("backupCurrentAdmin")} (ID {preview.target_user_id})</span>
+              </p>
+              <p className="text-xs mt-1">{t("backupRemapNote")}</p>
+            </div>
+
+            {missingSession && (
+              <div className="rounded-2xl p-4 bg-error-container/40 border border-error/40 text-sm text-on-error-container">
+                <p className="font-semibold mb-1">{t("backupNoSessionTitle")}</p>
+                <p>{t("backupNoSessionDesc")}</p>
+              </div>
+            )}
+
+            {preview.channel_ids.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-semibold text-on-surface">{t("backupChannelsTitle")}</p>
+                <p className="text-xs text-on-surface-variant">{t("backupChannelsDesc")}</p>
+                <div className="flex flex-col gap-2">
+                  {preview.channel_access && preview.channel_access.length > 0
+                    ? preview.channel_access.map((c) => <ChannelRow key={c.channel_id} c={c} />)
+                    : preview.channel_ids.map((id) => (
+                        <ChannelRow key={id} c={{ channel_id: id, accessible: false }} />
+                      ))}
+                </div>
+                {missingChannels.length > 0 && (
+                  <p className="text-xs text-error">
+                    {t("backupMissingChannelsWarn")}: {missingChannels.map((c) => c.channel_id).join(", ")}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {preview.warnings && preview.warnings.length > 0 && (
+              <ul className="list-disc pl-5 text-xs text-on-surface-variant space-y-1">
+                {preview.warnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            )}
+
+            <Button
+              variant="filled"
+              className="self-start"
+              isDisabled={incompatible || isImporting || isPreLoading}
+              isLoading={isImporting}
+              onPress={() => setConfirmOpen(true)}
+            >
+              {isImporting ? t("backupImporting") : t("backupImportButton")}
+            </Button>
+            {incompatible && (
+              <p className="text-xs text-error">{t("backupIncompatibleHint")}</p>
+            )}
+          </div>
+        )}
+
+        {report && (
+          <div className="rounded-2xl p-4 bg-secondary-container/40 border border-secondary-container flex flex-col gap-2 text-sm">
+            <p className="font-semibold text-on-surface">{t("backupReportTitle")}</p>
+            <p>
+              {t("backupReportSummary")}: {report.folder_count} {t("backupStatFolders").toLowerCase()},{" "}
+              {report.file_count} {t("backupStatFiles").toLowerCase()}, {formatBytes(report.total_size)}
+            </p>
+            <p>
+              {t("backupRemappedTo")}: ID {report.remapped_user_id}
+              {report.source_user_id ? ` (${t("backupFrom")} ID ${report.source_user_id})` : ""}
+            </p>
+            {report.channel_ids.length > 0 && (
+              <p>
+                {t("backupChannelsNeeded")}: {report.channel_ids.join(", ")}
+              </p>
+            )}
+            {report.missing_channels && report.missing_channels.length > 0 && (
+              <p className="text-error">
+                {t("backupMissingChannelsWarn")}: {report.missing_channels.join(", ")}
+              </p>
+            )}
+            {report.warnings && report.warnings.length > 0 && (
+              <ul className="list-disc pl-5 text-xs text-on-surface-variant space-y-1">
+                {report.warnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      <Modal
+        isOpen={confirmOpen}
+        size="md"
+        placement="center"
+        onClose={() => setConfirmOpen(false)}
+        classNames={{ wrapper: "overflow-hidden", base: "bg-surface w-full shadow-none" }}
+      >
+        <ModalContent>
+          <ModalHeader className="flex flex-col gap-1">{t("backupConfirmTitle")}</ModalHeader>
+          <ModalBody>
+            <p className="text-sm text-on-surface">{t("backupConfirmDesc")}</p>
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="text" className="font-normal" onPress={() => setConfirmOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button variant="filledTonal" className="font-normal" onPress={onImport}>
+              {t("backupConfirmYes")}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    </div>
+  );
+});
+
+const Stat = ({ label, value }: { label: string; value: string }) => (
+  <div className="rounded-2xl bg-surface-container border border-outline-variant/30 px-4 py-3">
+    <p className="text-xs text-on-surface-variant">{label}</p>
+    <p className="text-lg font-semibold text-on-surface">{value}</p>
+  </div>
+);
+
+BackupTab.displayName = "BackupTab";
+
+export { BackupTab };
+export default BackupTab;

@@ -7,6 +7,7 @@ import {
   DropdownTrigger,
 } from "@tw-material/react";
 import type { ApexOptions } from "apexcharts";
+import { t } from "@/i18n";
 import { memo, useMemo } from "react";
 import ReactApexChart from "react-apexcharts";
 
@@ -115,7 +116,7 @@ function getChartData(stats: UploadStats[]): ApexOptions {
     },
     series: [
       {
-        name: "Uploaded",
+        name: t("uploaded"),
         data,
       },
     ],

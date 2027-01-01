@@ -4,6 +4,7 @@ import IcRoundDesktopWindows from "~icons/ic/round-desktop-windows";
 import IcRoundDns from "~icons/ic/round-dns";
 import clsx from "clsx";
 import { scrollbarClasses } from "@/utils/classes";
+import { t } from "@/i18n";
 
 export const InfoTab = memo(() => {
   const { data: version } = $api.useQuery("get", "/version");
@@ -17,12 +18,12 @@ export const InfoTab = memo(() => {
             <IcRoundDesktopWindows className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-semibold mb-1">UI Information</h3>
+            <h3 className="text-xl font-semibold mb-1">{t("uiInformation")}</h3>
             <div className="mt-4 space-y-3">
               <div className="flex justify-between items-center py-2 border-b border-outline-variant/30 last:border-0">
-                <span className="text-sm font-medium text-on-surface-variant">Version</span>
+                <span className="text-sm font-medium text-on-surface-variant">{t("version")}</span>
                 {uiVersion === "development" ? (
-                  <span className="text-base font-semibold">Development</span>
+                  <span className="text-base font-semibold">{t("development")}</span>
                 ) : (
                   <a
                     href={`https://github.com/tgdrive/teldrive-ui/commits/${uiVersion}`}
@@ -45,7 +46,7 @@ export const InfoTab = memo(() => {
             <IcRoundDns className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-semibold mb-1">Server Information</h3>
+            <h3 className="text-xl font-semibold mb-1">{t("serverInformation")}</h3>
             {version ? (
               <div className="mt-4 space-y-3">
                 {Object.entries(version).map(([key, val]) => (
@@ -67,7 +68,7 @@ export const InfoTab = memo(() => {
                       </a>
                     ) : (
                       <span className="text-base font-semibold">
-                        {(val as React.ReactNode) || "N/A"}
+                        {(val as React.ReactNode) || t("notAvailable")}
                       </span>
                     )}
                   </div>
@@ -75,7 +76,7 @@ export const InfoTab = memo(() => {
               </div>
             ) : (
               <div className="mt-4">
-                <p className="text-sm text-on-surface-variant">Could not load server version.</p>
+                <p className="text-sm text-on-surface-variant">{t("couldNotLoadServerVersion")}</p>
               </div>
             )}
           </div>

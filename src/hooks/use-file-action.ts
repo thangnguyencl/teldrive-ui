@@ -25,6 +25,7 @@ import Share from "~icons/fluent/share-24-regular";
 import MaterialSymbolsFolder from "~icons/material-symbols/folder";
 import { useNavigate } from "@tanstack/react-router";
 import { $api } from "@/utils/api";
+import { t, tFn } from "@/i18n";
 
 export const CustomActions = {
   OpenInVLCPlayer: defineFileAction({
@@ -32,7 +33,7 @@ export const CustomActions = {
     requiresSelection: true,
     fileFilter: (file) => file?.previewType === "video",
     button: {
-      name: "VLC",
+      name: t("openInVlc"),
       toolbar: true,
       group: "OpenOptions",
       icon: IconFlatColorIconsVlc,
@@ -43,7 +44,7 @@ export const CustomActions = {
     requiresSelection: true,
     fileFilter: (file) => file?.previewType === "video",
     button: {
-      name: "PotPlayer",
+      name: t("openInPot"),
       toolbar: true,
       group: "OpenOptions",
       icon: IconPotPlayerIcon,
@@ -53,7 +54,7 @@ export const CustomActions = {
     id: "share_files",
     requiresSelection: true,
     button: {
-      name: "Share",
+      name: t("share"),
       contextMenu: true,
       icon: Share,
     },
@@ -64,7 +65,7 @@ export const CustomActions = {
     requiresSelection: true,
     fileFilter: (file) => !(file && "isDir" in file),
     button: {
-      name: "Copy Link",
+      name: t("copyLink"),
       contextMenu: true,
       icon: FbIconName.copy,
     },
@@ -74,7 +75,7 @@ export const CustomActions = {
     id: "upload_folder",
     requiresSelection: false,
     button: {
-      name: "Upload Folder",
+      name: t("uploadFolder"),
       toolbar: true,
       icon: MaterialSymbolsFolder,
       group: "Add",
@@ -238,7 +239,7 @@ export const useFileAction = (
               },
             })
             .then(() => {
-              toast.success(`${files.length} files moved successfully`);
+              toast.success(tFn("moveSuccess")(files.length));
               queryClient.invalidateQueries({
                 queryKey: ["Files_list", "my-drive"],
               });

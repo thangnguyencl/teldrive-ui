@@ -15,6 +15,7 @@ import { FileUploadStatus, useFileUploadStore } from "@/utils/stores";
 import { useSettingsStore } from "@/utils/stores/settings";
 import { useSearch } from "@tanstack/react-router";
 import type { UploadProps } from "./types";
+import { t } from "@/i18n";
 import { uploadFile } from "./upload-file";
 import { UploadFileEntry } from "./upload-file-entry";
 
@@ -289,7 +290,7 @@ export const Upload = ({ queryKey }: UploadProps) => {
             } else {
               actions.setError(
                 currentFile.id,
-                error instanceof Error ? error.message : "upload failed",
+                error instanceof Error ? error.message : t("uploadFailed"),
               );
               actions.setFileUploadStatus(
                 currentFile.id,
@@ -343,8 +344,8 @@ export const Upload = ({ queryKey }: UploadProps) => {
                 <div className="flex flex-1 items-center gap-3">
                   <span className="text-label-large text-on-surface">
                     {uploadSummary.totalProgress === 100
-                      ? "Upload complete"
-                      : "Uploading..."}
+                      ? t("uploadComplete")
+                      : t("uploading")}
                   </span>
                   {uploadSummary.totalSize > 0 && (
                     <span className="text-label-medium text-on-surface-variant">
@@ -389,7 +390,7 @@ export const Upload = ({ queryKey }: UploadProps) => {
             >
               <div className="px-2 py-2">
                 <Listbox
-                  aria-label="Upload Files"
+                  aria-label={t("uploadFiles")}
                   isVirtualized={fileIds.length > 100}
                   className="select-none gap-1"
                 >

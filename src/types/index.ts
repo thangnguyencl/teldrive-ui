@@ -36,12 +36,6 @@ export type UploadPart = {
   salt?: string;
 };
 
-export type AuthMessage = {
-  type: string;
-  payload: Record<string, string | number | boolean>;
-  message: string;
-};
-
 export type Message = {
   message: string;
   error?: string;

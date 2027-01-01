@@ -24,6 +24,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLocalStorage } from "usehooks-ts";
 
 import { scrollbarClasses } from "@/utils/classes";
+import { t } from "@/i18n";
 
 import { FilterChip } from "./filter-chip";
 import type { FileListParams } from "@/types";
@@ -51,10 +52,10 @@ const searchTypes = ["text", "regex"];
 const locations = ["current", "custom"];
 
 const modifiedDateValues = [
-  { value: "7", label: "Last 7 days" },
-  { value: "30", label: "Last 30 days" },
-  { value: "90", label: "Last 90 days" },
-  { value: "-2", label: "Custom" },
+  { value: "7", label: t("last7Days") },
+  { value: "30", label: t("last30Days") },
+  { value: "90", label: t("last90Days") },
+  { value: "-2", label: t("customDate") },
 ];
 
 interface SearchMenuProps {
@@ -226,8 +227,8 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                 <Input
                   size="lg"
                   labelPlacement="outside"
-                  label="Keywords"
-                  placeholder="Filename or regex..."
+                  label={t("keywords")}
+                  placeholder={t("keywordsPlaceholder")}
                   autoComplete="off"
                   autoFocus
                   isClearable
@@ -262,7 +263,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                         label: "capitalize text-sm",
                       }}
                     >
-                      {type === "text" ? "Exact Match" : "Regular Expression"}
+                      {type === "text" ? t("exactMatch") : t("regularExpression")}
                     </Radio>
                   ))}
                 </RadioGroup>
@@ -271,7 +272,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
           </section>
 
           <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-medium text-on-surface-variant">Categories</h3>
+            <h3 className="text-sm font-medium text-on-surface-variant">{t("categories")}</h3>
             <Controller
               control={control}
               name="category"
@@ -289,7 +290,19 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                       value={category.value}
                       key={category.value}
                     >
-                      {category.value}
+                      {category.value === "archive"
+                        ? t("catArchive")
+                        : category.value === "audio"
+                          ? t("catAudio")
+                          : category.value === "image"
+                            ? t("catImage")
+                            : category.value === "video"
+                              ? t("catVideo")
+                              : category.value === "document"
+                                ? t("catDocument")
+                                : category.value === "folder"
+                                  ? t("catFolder")
+                                  : t("catOther")}
                     </FilterChip>
                   ))}
                 </CheckboxGroup>
@@ -298,7 +311,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
           </section>
 
           <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-medium text-on-surface-variant">Location</h3>
+            <h3 className="text-sm font-medium text-on-surface-variant">{t("locationLabel")}</h3>
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <Controller
@@ -321,7 +334,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                             label: "capitalize text-sm",
                           }}
                         >
-                          {loc === "current" ? "Current Folder" : "Everywhere"}
+                          {loc === "current" ? t("currentFolder") : t("everywhere")}
                         </Radio>
                       ))}
                     </RadioGroup>
@@ -357,7 +370,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                       render={({ field, fieldState: { error } }) => (
                         <Input
                           size="md"
-                          placeholder="Specific path (e.g. /Movies)"
+                          placeholder={t("specificPath")}
                           autoComplete="off"
                           isClearable
                           onClear={() => field.onChange("")}
@@ -375,7 +388,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
           </section>
 
           <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-medium text-on-surface-variant">Date Modified</h3>
+            <h3 className="text-sm font-medium text-on-surface-variant">{t("dateModified")}</h3>
             <Controller
               control={control}
               name="modifiedDate"
@@ -416,7 +429,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                       render={({ field, fieldState: { error } }) => (
                         <Input
                           size="sm"
-                          label="From"
+                          label={t("fromDate")}
                           type="date"
                           max={today}
                           variant="bordered"
@@ -431,7 +444,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                       render={({ field, fieldState: { error } }) => (
                         <Input
                           size="sm"
-                          label="To"
+                          label={t("toDate")}
                           type="date"
                           max={today}
                           min={fromDate}
@@ -465,7 +478,7 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
             variant="filled"
             className="px-8 shadow-md"
           >
-            Search
+            {t("search")}
           </Button>
         </div>
       </div>

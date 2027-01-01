@@ -6,6 +6,7 @@ import debounce from "lodash.debounce";
 import { ColorPickerMenu } from "@/components/menus/color-picker";
 import { defaultColorScheme, useTheme } from "@/components/theme-provider";
 import { scrollbarClasses } from "@/utils/classes";
+import { t } from "@/i18n";
 
 import IcOutlinePalette from "~icons/ic/outline-palette";
 import IcOutlineLightMode from "~icons/ic/outline-light-mode";
@@ -83,7 +84,7 @@ export const AppearanceTab = memo(() => {
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-xl font-semibold mb-1">Theme Mode</h3>
-            <p className="text-sm text-on-surface-variant">Choose how the app looks to you.</p>
+            <p className="text-sm text-on-surface-variant">{t("themeModeDesc")}</p>
           </div>
         </div>
 
@@ -103,7 +104,7 @@ export const AppearanceTab = memo(() => {
           >
             <Radio value="light" classNames={{ wrapper: "hidden" }} />
             <IcOutlineLightMode className="size-6" />
-            <span className="font-medium">Light</span>
+            <span className="font-medium">{t("themeLight")}</span>
           </div>
 
           <div
@@ -117,7 +118,7 @@ export const AppearanceTab = memo(() => {
           >
             <Radio value="dark" classNames={{ wrapper: "hidden" }} />
             <IcOutlineDarkMode className="size-6" />
-            <span className="font-medium">Dark</span>
+            <span className="font-medium">{t("themeDark")}</span>
           </div>
 
           <div
@@ -131,7 +132,7 @@ export const AppearanceTab = memo(() => {
           >
             <Radio value="system" classNames={{ wrapper: "hidden" }} />
             <IcOutlineSettingsBrightness className="size-6" />
-            <span className="font-medium">System</span>
+            <span className="font-medium">{t("themeSystem")}</span>
           </div>
         </RadioGroup>
       </div>
@@ -143,7 +144,7 @@ export const AppearanceTab = memo(() => {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-semibold">Primary Color</h3>
+              <h3 className="text-xl font-semibold">{t("primaryColor")}</h3>
               <Button
                 variant="text"
                 size="sm"
@@ -151,11 +152,11 @@ export const AppearanceTab = memo(() => {
                 startContent={<IcBaselineRestartAlt className="size-4" />}
                 onPress={handleReset}
               >
-                Reset
+                {t("reset")}
               </Button>
             </div>
             <p className="text-sm text-on-surface-variant">
-              Personalize the app with your favorite color.
+              {t("primaryColorDesc")}
             </p>
           </div>
         </div>

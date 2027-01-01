@@ -11,6 +11,7 @@ import IconOutlineSettings from "~icons/ic/outline-settings";
 
 import { useSession } from "@/utils/query-options";
 import { $api } from "@/utils/api";
+import { t } from "@/i18n";
 import { useCallback } from "react";
 
 export function ProfileDropDown() {
@@ -43,7 +44,7 @@ export function ProfileDropDown() {
         />
       </DropdownTrigger>
       <DropdownMenu
-        aria-label="Profile Menu"
+        aria-label={t("profileMenu")}
         onAction={(key) => {
           if (String(key) === "settings") {
             navigate({ to: "/settings/$tabId", params: { tabId: "general" } });
@@ -64,7 +65,7 @@ export function ProfileDropDown() {
           className="pointer-events-none mb-1 data-[hover=true]:bg-transparent"
         >
           <div className="flex flex-col">
-            <p className="text-xs text-on-surface-variant">Logged in as</p>
+            <p className="text-xs text-on-surface-variant">{t("loggedInAs")}</p>
             <p className="font-bold text-on-surface">{session?.userName}</p>
           </div>
         </DropdownItem>
@@ -73,7 +74,7 @@ export function ProfileDropDown() {
           key="settings"
           endContent={<IconOutlineSettings className="size-5" />}
         >
-          Settings
+          {t("settings")}
         </DropdownItem>
         <DropdownItem
           key="logout"
@@ -81,7 +82,7 @@ export function ProfileDropDown() {
           endContent={<IconBaselineLogout className="size-5" />}
           onPress={onSignOut}
         >
-          Logout
+          {t("logout")}
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>

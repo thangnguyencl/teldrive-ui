@@ -4,6 +4,92 @@
  */
 
 export interface paths {
+    "/auth/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create auth attempt */
+        post: operations["Auth_createAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/attempts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get auth attempt */
+        get: operations["Auth_getAttempt"];
+        put?: never;
+        post?: never;
+        /** Delete auth attempt */
+        delete: operations["Auth_deleteAttempt"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/attempts/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete password auth */
+        post: operations["Auth_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/attempts/{id}/phone/send-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send phone login code */
+        post: operations["Auth_sendCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/attempts/{id}/phone/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with phone code */
+        post: operations["Auth_signIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -38,6 +124,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh access token */
+        post: operations["Auth_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/bootstrap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create admin account after one-time Telegram bootstrap */
+        post: operations["Auth_passwordBootstrap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login with username and password */
+        post: operations["Auth_passwordLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get password authentication availability */
+        get: operations["Auth_passwordStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/session": {
         parameters: {
             query?: never;
@@ -55,23 +209,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/ws": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Websocket QR Login */
-        get: operations["Auth_ws"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/events": {
         parameters: {
             query?: never;
@@ -81,9 +218,29 @@ export interface paths {
         };
         /**
          * Get events
-         * @description Get events
+         * @description Get events (polling)
          */
         get: operations["Events_getEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Server-Sent Events stream
+         * @description Real-time event stream using Server-Sent Events (SSE). Events are filtered by authenticated user. Optional interval parameter for heartbeat configuration.
+         */
+        get: operations["Events_eventsStream"];
         put?: never;
         post?: never;
         delete?: never;
@@ -136,25 +293,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Delete files */
+        /** Mark files or folders for deletion */
         post: operations["Files_delete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/files/mkdir": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Folders */
-        post: operations["Files_mkdir"];
         delete?: never;
         options?: never;
         head?: never;
@@ -170,7 +310,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Move files */
+        /** Bulk move files or folders */
         post: operations["Files_move"];
         delete?: never;
         options?: never;
@@ -189,11 +329,30 @@ export interface paths {
         get: operations["Files_getById"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Mark file or folder for deletion */
+        delete: operations["Files_deleteById"];
         options?: never;
         head?: never;
         /** Update file */
         patch: operations["Files_update"];
+        trace?: never;
+    };
+    "/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream or Download file */
+        get: operations["Files_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        /** Get file content headers */
+        head: operations["Files_streamHead"];
+        patch?: never;
         trace?: never;
     };
     "/files/{id}/copy": {
@@ -213,7 +372,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/files/{id}/parts": {
+    "/files/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List shares by file ID */
+        get: operations["Files_listShares"];
+        put?: never;
+        /** Create share for file */
+        post: operations["Files_createShare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{id}/shares/{shareId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -221,8 +398,44 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update file parts */
-        put: operations["Files_updateParts"];
+        put?: never;
+        post?: never;
+        /** Delete share */
+        delete: operations["Files_deleteShare"];
+        options?: never;
+        head?: never;
+        /** Update share */
+        patch: operations["Files_editShare"];
+        trace?: never;
+    };
+    "/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List jobs */
+        get: operations["Jobs_list"];
+        put?: never;
+        /** Insert a new background job */
+        post: operations["Jobs_insert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get job status */
+        get: operations["Jobs_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -230,37 +443,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/files/{id}/share": {
+    "/jobs/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get share by file ID */
-        get: operations["Files_shareByid"];
+        get?: never;
         put?: never;
-        /** Create a share for the file */
-        post: operations["Files_createShare"];
-        /** Delete share */
-        delete: operations["Files_deleteShare"];
+        /** Cancel a running or queued job */
+        post: operations["Jobs_cancel"];
+        delete?: never;
         options?: never;
         head?: never;
-        /** Edit share */
-        patch: operations["Files_editShare"];
+        patch?: never;
         trace?: never;
     };
-    "/files/{id}/{name}": {
+    "/jobs/{id}/delete": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Stream or Download file */
-        get: operations["Files_stream"];
+        get?: never;
         put?: never;
         post?: never;
+        /** Delete a completed, cancelled, or discarded job */
+        delete: operations["Jobs_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/periodic-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List periodic jobs */
+        get: operations["PeriodicJobs_list"];
+        put?: never;
+        /** Create periodic sync job */
+        post: operations["PeriodicJobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/periodic-jobs/test-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test sync source connection */
+        post: operations["PeriodicJobs_testConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/periodic-jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get periodic job */
+        get: operations["PeriodicJobs_get"];
+        put?: never;
+        post?: never;
+        /** Delete periodic job */
+        delete: operations["PeriodicJobs_delete"];
+        options?: never;
+        head?: never;
+        /** Update periodic job */
+        patch: operations["PeriodicJobs_update"];
+        trace?: never;
+    };
+    "/periodic-jobs/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable periodic job */
+        post: operations["PeriodicJobs_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/periodic-jobs/{id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable periodic job */
+        post: operations["PeriodicJobs_enable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/periodic-jobs/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run periodic job now */
+        post: operations["PeriodicJobs_run"];
         delete?: never;
         options?: never;
         head?: never;
@@ -301,7 +616,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/shares/{id}/files/{fileId}/{name}": {
+    "/shares/{id}/files/{fileId}/content": {
         parameters: {
             query?: never;
             header?: never;
@@ -366,6 +681,41 @@ export interface paths {
         post: operations["Uploads_upload"];
         /** Delete uploaded file */
         delete: operations["Uploads_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List API keys */
+        get: operations["Users_listApiKeys"];
+        put?: never;
+        /** Create API key */
+        post: operations["Users_createApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke API key */
+        delete: operations["Users_removeApiKey"];
         options?: never;
         head?: never;
         patch?: never;
@@ -459,7 +809,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/profile/{name}": {
+    "/users/profile": {
         parameters: {
             query?: never;
             header?: never;
@@ -510,6 +860,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backup/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export a backup bundle */
+        post: operations["Backup_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a backup bundle for the current admin user */
+        post: operations["Backup_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview a backup bundle before restore */
+        post: operations["Backup_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/version": {
         parameters: {
             query?: never;
@@ -534,6 +935,56 @@ export interface components {
         AddBots: {
             /** @description List of bot tokens */
             bots: string[];
+        };
+        BackupExportRequest: {
+            /** @default false */
+            include_secrets: boolean;
+        };
+        BackupImportReport: {
+            folder_count: number;
+            file_count: number;
+            /** Format: int64 */
+            total_size: number;
+            channel_ids: number[];
+            /** Format: int64 */
+            remapped_user_id: number;
+            /** Format: int64 */
+            source_user_id?: number;
+            warnings?: string[];
+            missing_channels?: number[];
+        };
+        BackupPreview: {
+            manifest: components["schemas"]["BundleManifest"];
+            compatible: boolean;
+            message?: string;
+            folder_count: number;
+            file_count: number;
+            /** Format: int64 */
+            total_size: number;
+            /** Format: int64 */
+            source_user_id?: number;
+            source_user_name?: string;
+            /** Format: int64 */
+            target_user_id: number;
+            channel_ids: number[];
+            channel_access?: components["schemas"]["ChannelAccess"][];
+            has_telegram_session: boolean;
+            warnings?: string[];
+        };
+        BundleManifest: {
+            schema_version: number;
+            /** Format: date-time */
+            exported_at: string;
+            channel_ids: number[];
+            app_version?: string;
+            includes_secrets: boolean;
+        };
+        ChannelAccess: {
+            /** Format: int64 */
+            channel_id: number;
+            channel_name?: string;
+            accessible: boolean;
+            error?: string;
         };
         ApiVersion: {
             /**
@@ -561,6 +1012,66 @@ export interface components {
              * @example amd64
              */
             arch: string;
+        };
+        AuthAttempt: {
+            id: string;
+            /** @enum {string} */
+            authType: "qr" | "phone";
+            /** @enum {string} */
+            state: "created" | "qr_pending" | "code_sent" | "password_required" | "authenticated" | "failed" | "expired";
+            token?: string;
+            phoneCodeHash?: string;
+            session?: components["schemas"]["AuthAttemptSession"];
+            message?: string;
+            /** @description True when no users exist yet and this attempt can be used to bootstrap the admin account */
+            bootstrapRequired?: boolean;
+        };
+        AuthAttemptCreate: {
+            /** @enum {string} */
+            authType: "qr" | "phone";
+            phoneNo?: string;
+            /** @description Admin username to create during bootstrap (only used when no users exist) */
+            userName?: string;
+            /** @description Admin password to create during bootstrap */
+            password?: string;
+            /** @description Admin display name to create during bootstrap */
+            name?: string;
+        };
+        AuthAttemptPassword: {
+            password: string;
+        };
+        AuthAttemptSendCode: {
+            phoneNo: string;
+        };
+        AuthAttemptSession: {
+            name: string;
+            userName: string;
+            /** Format: int64 */
+            userId: number;
+            isPremium: boolean;
+            session: string;
+        };
+        AuthAttemptSignIn: {
+            phoneNo: string;
+            phoneCode: string;
+            phoneCodeHash: string;
+        };
+        AuthPasswordBootstrap: {
+            userName: string;
+            password: string;
+            name?: string;
+            /** @description Authenticated Telegram attempt id used to create the admin account */
+            attemptId: string;
+        };
+        AuthPasswordLogin: {
+            userName: string;
+            password: string;
+        };
+        /** @description Password authentication availability */
+        AuthPasswordStatus: {
+            enabled: boolean;
+            hasUsers: boolean;
+            bootstrapRequired: boolean;
         };
         /**
          * @description Supported file categories
@@ -640,12 +1151,9 @@ export interface components {
              * @description Event ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            id: string;
-            /**
-             * @description Event type
-             * @example file_update
-             */
-            type: string;
+            id: components["schemas"]["UUID"];
+            /** @description Event type */
+            type: components["schemas"]["EventType"];
             /**
              * Format: date-time
              * @description Event timestamp
@@ -654,13 +1162,23 @@ export interface components {
             /** @description Event Source */
             source: components["schemas"]["Source"];
         };
+        /**
+         * @description Event information
+         * @enum {string}
+         */
+        EventType: "files.created" | "files.updated" | "files.deleted" | "files.moved" | "files.copied" | "uploads.progress" | "jobs.progress";
         /** @description File metadata */
         File: {
             /**
              * @description File ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            readonly id?: string;
+            readonly id?: components["schemas"]["UUID"];
+            /**
+             * @description Upload session ID (for multi-part uploads)
+             * @example upload-abc-123
+             */
+            uploadId?: string;
             /**
              * @description File name
              * @example document.pdf
@@ -699,7 +1217,7 @@ export interface components {
              * @description Parent folder ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            parentId?: string;
+            parentId?: components["schemas"]["UUID"];
             /**
              * Format: int64
              * @description File size in bytes
@@ -712,135 +1230,61 @@ export interface components {
              */
             encrypted?: boolean;
             /**
+             * @description BLAKE3 tree hash for integrity checking
+             * @example d41d8cd98f00b204e9800998ecf8427e
+             */
+            hash?: string;
+            /**
              * Format: date-time
              * @description Last update time
              */
             readonly updatedAt?: string;
         };
-        /**
-         * @description File Copy request
-         * @example {
-         *       "newName": "document_copy.pdf",
-         *       "destination": "/Documents/2023/"
-         *     }
-         */
+        /** @description Copy file request */
         FileCopy: {
-            /** @description New file name */
-            newName?: string;
-            /** @description Destination path for the copied file */
+            /** @description Destination parent path or folder ID */
             destination: string;
+            /** @description Optional new file name */
+            newName?: string;
             /**
              * Format: date-time
              * @description Last update time
              */
             updatedAt?: string;
         };
-        /**
-         * @description Delete operation request
-         * @example {
-         *       "ids": [
-         *         "123e4567-e89b-12d3-a456-426614174000"
-         *       ]
-         *     }
-         */
+        /** @description Bulk file delete request */
         FileDelete: {
-            /** @description Array of file or folders ids to be deleted */
-            ids: string[];
+            /** @description List of file IDs */
+            ids: components["schemas"]["UUID"][];
         };
         /** @description Paginated file listing response with metadata */
         FileList: {
             /** @description Array of file entries in the current page */
             items: components["schemas"]["File"][];
-            /** @description Pagination metadata and total count information */
+            /** @description Pagination metadata */
             meta: components["schemas"]["Meta"];
         };
-        /**
-         * @description Request to create directories
-         * @example {
-         *       "path": "/Documents/2023/"
-         *     }
-         */
-        FileMkDir: {
-            /** @description Directory path to be created */
-            path: string;
-        };
-        /**
-         * @description Move multiple files by ids or path
-         * @example {
-         *       "ids": [
-         *         "123e4567-e89b-12d3-a456-426614174000"
-         *       ],
-         *       "destinationParent": "/Documents/2023/"
-         *     }
-         */
+        /** @description Bulk file move request */
         FileMove: {
-            /** @description Array of file or folders ids to be moved */
-            ids: string[];
-            /** @description Destination parent path or ID where files will be moved to */
+            /** @description File IDs to move */
+            ids: components["schemas"]["UUID"][];
+            /** @description Destination parent path or folder ID */
             destinationParent: string;
-            /** @description Destination file or folder name */
+            /** @description Optional destination name for single-file move */
             destinationName?: string;
         };
-        /** @description File parts update request */
-        FilePartsUpdate: {
-            /**
-             * @description File name
-             * @example document.pdf
-             */
-            name?: string;
-            /**
-             * @description Parent folder ID
-             * @example 123e4567-e89b-12d3-a456-426614174000
-             */
-            parentId?: string;
-            /**
-             * Format: int64
-             * @description Channel ID
-             * @example 123456
-             */
-            channelId?: number;
-            /** @description Upload ID */
-            uploadId?: string;
-            /** @description File parts */
-            parts?: components["schemas"]["Part"][];
-            /**
-             * Format: int64
-             * @description File size in bytes
-             * @example 1048576
-             */
-            size: number;
-            /**
-             * Format: date-time
-             * @description Last update time
-             */
-            updatedAt: string;
-        };
-        /** @description File sharing information and settings */
+        /** @description Lightweight file sharing information */
         FileShare: {
             /**
              * @description Share ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            id: string;
+            id: components["schemas"]["UUID"];
             /**
              * @description Indicates if the shared file requires password protection
              * @example true
              */
             protected: boolean;
-            /**
-             * Format: int64
-             * @description ID of the user who created the share
-             * @example 123456789
-             */
-            userId?: number;
-            /**
-             * @description File type
-             * @example file
-             * @enum {string}
-             */
-            type: "folder" | "file";
-            /** @description Name of the shared file or folder */
-            name: string;
             /**
              * Format: date-time
              * @description Expiration date and time of the share link
@@ -895,8 +1339,23 @@ export interface components {
              * @example document.pdf
              */
             name?: string;
+            /**
+             * @description Parent folder ID
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            parentId?: components["schemas"]["UUID"];
+            /**
+             * Format: int64
+             * @description Channel ID
+             * @example 123456
+             */
+            channelId?: number;
+            /** @description Upload ID for hash calculation */
+            uploadId?: string;
             /** @description File parts */
             parts?: components["schemas"]["Part"][];
+            /** @description Indicates if the file is encrypted */
+            encrypted?: boolean;
             /**
              * Format: int64
              * @description File size in bytes
@@ -909,23 +1368,148 @@ export interface components {
              */
             updatedAt?: string;
         };
-        /** @description Pagination metadata containing count, page information */
+        /** @description Job error details */
+        JobError: {
+            /** @description Error message */
+            message: string;
+            /** @description Error context or stack trace */
+            detail?: string;
+        };
+        /** @description Job insertion request */
+        JobInsertRequest: {
+            /** @description Job kind */
+            kind: string;
+            /** @description Job arguments */
+            args: unknown;
+            /** @description Queue name */
+            queue?: string;
+            /**
+             * Format: date-time
+             * @description Schedule time for delayed execution
+             */
+            scheduledAt?: string;
+            /** @description Maximum attempts before discard */
+            maxAttempts?: number;
+        };
+        /** @description Paginated job listing response */
+        JobList: {
+            /** @description Array of jobs */
+            items: components["schemas"]["JobStatus"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["Meta"];
+            /** @description Job counts grouped by state */
+            counts: components["schemas"]["JobStateCounts"];
+        };
+        /** @description Job output payload */
+        JobOutput: {
+            /** @description Progress details */
+            progress?: components["schemas"]["JobProgress"];
+            /** @description Additional output payload */
+            data?: unknown;
+        };
+        /** @description Job progress summary */
+        JobProgress: {
+            /** @description Total work items */
+            total?: number;
+            /** @description Completed work items */
+            done?: number;
+            /** @description Progress percentage */
+            percent?: number;
+        };
+        /**
+         * @description River job state
+         * @enum {string}
+         */
+        JobState: "available" | "running" | "scheduled" | "retryable" | "completed" | "cancelled" | "discarded";
+        /** @description Job counts grouped by state */
+        JobStateCounts: {
+            /**
+             * Format: int64
+             * @description Total number of jobs
+             */
+            all: number;
+            /**
+             * Format: int64
+             * @description Available jobs
+             */
+            available: number;
+            /**
+             * Format: int64
+             * @description Running jobs
+             */
+            running: number;
+            /**
+             * Format: int64
+             * @description Scheduled jobs
+             */
+            scheduled: number;
+            /**
+             * Format: int64
+             * @description Retryable jobs
+             */
+            retryable: number;
+            /**
+             * Format: int64
+             * @description Completed jobs
+             */
+            completed: number;
+            /**
+             * Format: int64
+             * @description Cancelled jobs
+             */
+            cancelled: number;
+            /**
+             * Format: int64
+             * @description Discarded jobs
+             */
+            discarded: number;
+        };
+        /** @description Job status response */
+        JobStatus: {
+            /**
+             * Format: int64
+             * @description Job ID
+             */
+            id: number;
+            /** @description Job kind */
+            kind: string;
+            /** @description Queue name */
+            queue: string;
+            /** @description Current job state */
+            state: components["schemas"]["JobState"];
+            /** @description Number of attempts so far */
+            attempt: number;
+            /** @description Maximum allowed attempts */
+            maxAttempts: number;
+            /**
+             * Format: date-time
+             * @description Job creation time
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Scheduled execution time
+             */
+            scheduledAt?: string;
+            /**
+             * Format: date-time
+             * @description Start time of the current attempt
+             */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description Completion time
+             */
+            finalizedAt?: string;
+            /** @description Job output payload */
+            output?: components["schemas"]["JobOutput"];
+            /** @description Error history */
+            errors?: components["schemas"]["JobError"][];
+        };
+        /** @description Pagination metadata for cursor-based listing */
         Meta: {
-            /**
-             * @description Total number of items matching the query
-             * @example 1250
-             */
-            count: number;
-            /**
-             * @description Total number of available pages based on limit
-             * @example 25
-             */
-            totalPages: number;
-            /**
-             * @description Current page number in the pagination
-             * @example 1
-             */
-            currentPage: number;
+            /** @description Next cursor for pagination */
+            nextCursor?: string;
         };
         /** @description File part information */
         Part: {
@@ -939,6 +1523,48 @@ export interface components {
              * @example abc123
              */
             salt?: string;
+        };
+        PeriodicJobCreate: {
+            name: string;
+            /** @default true */
+            enabled: boolean;
+            cronExpression: string;
+            args: components["schemas"]["SyncArgs"];
+        };
+        PeriodicJobDetail: {
+            id: components["schemas"]["UUID"];
+            name: string;
+            kind: components["schemas"]["PeriodicJobKind"];
+            enabled: boolean;
+            cronExpression: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            args?: {
+                [key: string]: unknown;
+            };
+        };
+        /** @enum {string} */
+        PeriodicJobKind: "sync.run" | "clean.old_events" | "clean.stale_uploads" | "clean.pending_files" | "refresh.folder_sizes";
+        PeriodicJobSummary: {
+            id: components["schemas"]["UUID"];
+            name: string;
+            kind: components["schemas"]["PeriodicJobKind"];
+            enabled: boolean;
+            cronExpression: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PeriodicJobUpdate: {
+            name?: string;
+            enabled?: boolean;
+            cronExpression?: string;
+            args?: {
+                [key: string]: unknown;
+            };
         };
         /** @description User session information containing authentication and profile details */
         Session: {
@@ -964,51 +1590,17 @@ export interface components {
              */
             isPremium: boolean;
             /**
-             * @description Session hash for verification and security
-             * @example a1b2c3d4e5f6g7h8i9j0
+             * @description Session ID for verification and security
+             * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            hash: string;
+            sessionId: components["schemas"]["UUID"];
+            /** @description Compatibility alias for session ID */
+            hash?: string;
             /**
              * Format: date-time
              * @description Session expiration date
              */
             expires: string;
-        };
-        /** @description User session information containing authentication and profile details */
-        SessionCreate: {
-            /**
-             * @description User's display name or full name
-             * @example John Doe
-             */
-            name: string;
-            /**
-             * @description Telegram username without @ symbol
-             * @example johndoe
-             */
-            userName: string;
-            /**
-             * Format: int64
-             * @description Telegram user ID (unique identifier)
-             * @example 123456789
-             */
-            userId: number;
-            /**
-             * @description Premium subscription status
-             * @example true
-             */
-            isPremium: boolean;
-            /**
-             * @description Session hash for verification and security
-             * @example a1b2c3d4e5f6g7h8i9j0
-             */
-            hash: string;
-            /**
-             * Format: date-time
-             * @description Session expiration date
-             */
-            expires: string;
-            /** @description Optional session token for client identification */
-            session: string;
         };
         ShareUnlock: {
             /**
@@ -1022,7 +1614,7 @@ export interface components {
              * @description File ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            id: string;
+            id: components["schemas"]["UUID"];
             /**
              * @description File name
              * @example document.pdf
@@ -1038,13 +1630,45 @@ export interface components {
              * @description Parent ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            parentId: string;
+            parentId: components["schemas"]["UUID"];
             /**
              * @description Destination Parent ID
              * @example 123e4567-e89b-12d3-a456-426614174000
              */
-            destParentId?: string;
+            destParentId?: components["schemas"]["UUID"];
+            /**
+             * @description Full path of the file/folder (e.g., 'documents/projects/file.txt')
+             * @example documents/2023/report.pdf
+             */
+            path?: string;
         };
+        SyncArgs: {
+            source: string;
+            destinationDir: string;
+            headers?: {
+                [key: string]: string;
+            };
+            proxy?: string;
+            filters?: components["schemas"]["SyncFilters"];
+            options?: components["schemas"]["SyncOptions"];
+        };
+        SyncFilters: {
+            include?: string[];
+            exclude?: string[];
+            /** Format: int64 */
+            minSize?: number;
+            /** Format: int64 */
+            maxSize?: number;
+            excludeIfPresent?: string[];
+        };
+        SyncOptions: {
+            /** Format: int64 */
+            partSize?: number;
+            encrypted?: boolean;
+            sync?: boolean;
+        };
+        /** Format: uuid */
+        UUID: string;
         /** @description Details of an uploaded part */
         UploadPart: {
             /** @description Name identifier of the part */
@@ -1081,6 +1705,80 @@ export interface components {
              */
             totalUploaded: number;
         };
+        /** @description API key metadata */
+        UserApiKey: {
+            /**
+             * @description API key ID
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id: components["schemas"]["UUID"];
+            /**
+             * @description Display name for the API key
+             * @example CI deploy key
+             */
+            name: string;
+            /**
+             * Format: date-time
+             * @description Creation date and time
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Optional expiration date and time
+             */
+            expiresAt?: string;
+            /**
+             * Format: date-time
+             * @description Last used date and time
+             */
+            lastUsedAt?: string;
+        };
+        /** @description Create API key request */
+        UserApiKeyCreate: {
+            /**
+             * @description Display name for the API key
+             * @example CI deploy key
+             */
+            name: string;
+            /**
+             * Format: date-time
+             * @description Optional expiration date. Omit for no expiry
+             */
+            expiresAt?: string;
+        };
+        /** @description API key creation response */
+        UserApiKeyCreateResult: {
+            /**
+             * @description API key ID
+             * @example 123e4567-e89b-12d3-a456-426614174000
+             */
+            id: components["schemas"]["UUID"];
+            /**
+             * @description Display name for the API key
+             * @example CI deploy key
+             */
+            name: string;
+            /**
+             * Format: date-time
+             * @description Creation date and time
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Optional expiration date and time
+             */
+            expiresAt?: string;
+            /**
+             * Format: date-time
+             * @description Last used date and time
+             */
+            lastUsedAt?: string;
+            /**
+             * @description Plain API key value (returned only once)
+             * @example tdk_abc123
+             */
+            key: string;
+        };
         /**
          * @description User configuration for channel and bot settings
          * @example {
@@ -1103,7 +1801,7 @@ export interface components {
         /**
          * @description User session information
          * @example {
-         *       "hash": "a1b2c3d4e5f6g7h8i9j0",
+         *       "sessionId": "123e4567-e89b-12d3-a456-426614174000",
          *       "createdAt": "2023-10-21T07:28:00Z",
          *       "location": "New York, USA",
          *       "officialApp": true,
@@ -1113,8 +1811,10 @@ export interface components {
          *     }
          */
         UserSession: {
-            /** @description Unique hash identifier for the session */
-            hash: string;
+            /** @description Unique identifier for the session */
+            sessionId: components["schemas"]["UUID"];
+            /** @description Compatibility alias for session ID */
+            hash?: string;
             /**
              * Format: date-time
              * @description Session creation timestamp
@@ -1136,6 +1836,8 @@ export interface components {
     parameters: {
         /** @description File category */
         "FileQuery.category": components["schemas"]["Category"][];
+        /** @description Pagination cursor */
+        "FileQuery.cursor": string;
         /** @description Enable deep search */
         "FileQuery.deepSearch": boolean;
         /** @description Items per page */
@@ -1149,7 +1851,7 @@ export interface components {
         /** @description Page number */
         "FileQuery.page": number;
         /** @description Parent folder ID */
-        "FileQuery.parentId": string;
+        "FileQuery.parentId": components["schemas"]["UUID"];
         /** @description File path */
         "FileQuery.path": string;
         /** @description Search query */
@@ -1161,11 +1863,19 @@ export interface components {
         /** @description Sort field */
         "FileQuery.sort": "name" | "updatedAt" | "size" | "id";
         /** @description File Status */
-        "FileQuery.status": "active" | "pending_deletion";
+        "FileQuery.status": "active";
         /** @description File type */
         "FileQuery.type": "folder" | "file";
         /** @description UpdatedAt Filter supports operator eq, gt, lt, gte, lte */
         "FileQuery.updatedAt": string;
+        /** @description Pagination cursor */
+        "JobListQuery.cursor": string;
+        /** @description Maximum number of jobs to return */
+        "JobListQuery.limit": number;
+        /** @description Filter by job state */
+        "JobListQuery.state": components["schemas"]["JobState"];
+        /** @description Pagination cursor */
+        "ShareQuery.cursor": string;
         /** @description Items per page */
         "ShareQuery.limit": number;
         /** @description Sort order */
@@ -1182,8 +1892,8 @@ export interface components {
         "UploadQuery.encrypted": boolean;
         /** @description Original file name */
         "UploadQuery.fileName": string;
-        /** @description Name of the part being uploaded */
-        "UploadQuery.partName": string;
+        /** @description Enable BLAKE3 hashing for integrity checking */
+        "UploadQuery.hashing": boolean;
         /** @description Part number in sequence */
         "UploadQuery.partNo": number;
     };
@@ -1193,6 +1903,198 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Auth_createAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthAttemptCreate"];
+            };
+        };
+        responses: {
+            /** @description The request has succeeded and a new resource has been created as a result. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthAttempt"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_getAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthAttempt"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_deleteAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthAttemptPassword"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_sendCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthAttemptSendCode"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthAttemptSignIn"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     Auth_login: {
         parameters: {
             query?: never;
@@ -1202,11 +2104,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SessionCreate"];
+                "application/json": components["schemas"]["AuthAttemptSession"];
             };
         };
         responses: {
-            /** @description There is no content to send for this request, but the headers may be useful.  */
+            /** @description There is no content to send for this request, but the headers may be useful. */
             204: {
                 headers: {
                     "Set-Cookie": string;
@@ -1234,13 +2136,136 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description There is no content to send for this request, but the headers may be useful.  */
+            /** @description There is no content to send for this request, but the headers may be useful. */
             204: {
                 headers: {
                     "Set-Cookie": string;
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie: {
+                refresh_token: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    "Set-Cookie": string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_passwordBootstrap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthPasswordBootstrap"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    "Set-Cookie": string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_passwordLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthPasswordLogin"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    "Set-Cookie": string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Auth_passwordStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthPasswordStatus"];
+                };
             };
             /** @description An unexpected error response. */
             default: {
@@ -1258,16 +2283,14 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: {
-                access_token?: string;
-            };
+            cookie?: never;
         };
         requestBody?: never;
         responses: {
             /** @description The request has succeeded. */
             200: {
                 headers: {
-                    "Set-Cookie": string;
+                    "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1276,33 +2299,6 @@ export interface operations {
             };
             /** @description There is no content to send for this request, but the headers may be useful. */
             204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description An unexpected error response. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    Auth_ws: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Informational */
-            101: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1335,6 +2331,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Event"][];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Events_eventsStream: {
+        parameters: {
+            query?: {
+                /** @description Event types filter. Supports repeated query params and comma-separated values. Wildcards supported: files.*, uploads.*, jobs.* */
+                types?: string[];
+                /** @description Heartbeat interval in milliseconds (default: 30000) */
+                interval?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    "Cache-Control": "no-cache";
+                    Connection: "keep-alive";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             /** @description An unexpected error response. */
@@ -1381,6 +2413,8 @@ export interface operations {
                 order?: components["parameters"]["FileQuery.order"];
                 /** @description Items per page */
                 limit?: components["parameters"]["FileQuery.limit"];
+                /** @description Pagination cursor */
+                cursor?: components["parameters"]["FileQuery.cursor"];
                 /** @description Page number */
                 page?: components["parameters"]["FileQuery.page"];
             };
@@ -1503,37 +2537,6 @@ export interface operations {
             };
         };
     };
-    Files_mkdir: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FileMkDir"];
-            };
-        };
-        responses: {
-            /** @description There is no content to send for this request, but the headers may be useful. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description An unexpected error response. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     Files_move: {
         parameters: {
             query?: never;
@@ -1570,7 +2573,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1596,12 +2599,41 @@ export interface operations {
             };
         };
     };
+    Files_deleteById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     Files_update: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1631,12 +2663,144 @@ export interface operations {
             };
         };
     };
+    Files_stream: {
+        parameters: {
+            query?: {
+                download?: "0" | "1";
+            };
+            header?: {
+                Range?: string;
+            };
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File streaming response */
+            200: {
+                headers: {
+                    /** @description Indicates server supports range requests */
+                    "Accept-Ranges": "bytes";
+                    /** @description Size of the response body in bytes */
+                    "Content-Length": string;
+                    /** @description File attachment information */
+                    "Content-Disposition": string;
+                    /** @description Range of bytes being sent */
+                    "Content-Range"?: string;
+                    /** @description Entity tag for cache validation */
+                    Etag: string;
+                    /** @description Last modification timestamp */
+                    "Last-Modified": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description File streaming response */
+            206: {
+                headers: {
+                    /** @description Indicates server supports range requests */
+                    "Accept-Ranges": "bytes";
+                    /** @description Size of the response body in bytes */
+                    "Content-Length": string;
+                    /** @description File attachment information */
+                    "Content-Disposition": string;
+                    /** @description Range of bytes being sent */
+                    "Content-Range"?: string;
+                    /** @description Entity tag for cache validation */
+                    Etag: string;
+                    /** @description Last modification timestamp */
+                    "Last-Modified": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Files_streamHead: {
+        parameters: {
+            query?: {
+                download?: "0" | "1";
+            };
+            header?: {
+                Range?: string;
+            };
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File streaming headers response */
+            200: {
+                headers: {
+                    /** @description Indicates server supports range requests */
+                    "Accept-Ranges": "bytes";
+                    /** @description Size of the response body in bytes */
+                    "Content-Length": string;
+                    /** @description File attachment information */
+                    "Content-Disposition": string;
+                    /** @description Range of bytes being sent */
+                    "Content-Range"?: string;
+                    /** @description Entity tag for cache validation */
+                    Etag: string;
+                    /** @description Last modification timestamp */
+                    "Last-Modified": string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File streaming headers response */
+            206: {
+                headers: {
+                    /** @description Indicates server supports range requests */
+                    "Accept-Ranges": "bytes";
+                    /** @description Size of the response body in bytes */
+                    "Content-Length": string;
+                    /** @description File attachment information */
+                    "Content-Disposition": string;
+                    /** @description Range of bytes being sent */
+                    "Content-Range"?: string;
+                    /** @description Entity tag for cache validation */
+                    Etag: string;
+                    /** @description Last modification timestamp */
+                    "Last-Modified": string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     Files_copy: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1666,45 +2830,12 @@ export interface operations {
             };
         };
     };
-    Files_updateParts: {
+    Files_listShares: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FilePartsUpdate"];
-            };
-        };
-        responses: {
-            /** @description There is no content to send for this request, but the headers may be useful. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description An unexpected error response. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    Files_shareByid: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1716,7 +2847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileShare"];
+                    "application/json": components["schemas"]["FileShare"][];
                 };
             };
             /** @description An unexpected error response. */
@@ -1735,7 +2866,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1768,7 +2899,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
+                shareId: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1797,7 +2929,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
+                shareId: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1825,65 +2958,428 @@ export interface operations {
             };
         };
     };
-    Files_stream: {
+    Jobs_list: {
         parameters: {
             query?: {
-                download?: "0" | "1";
-                hash?: string;
+                /** @description Filter by job state */
+                state?: components["parameters"]["JobListQuery.state"];
+                /** @description Maximum number of jobs to return */
+                limit?: components["parameters"]["JobListQuery.limit"];
+                /** @description Pagination cursor */
+                cursor?: components["parameters"]["JobListQuery.cursor"];
             };
-            header?: {
-                Range?: string;
-            };
-            path: {
-                id: string;
-                name: string;
-            };
-            cookie?: {
-                access_token?: string;
-            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description File streaming response */
+            /** @description The request has succeeded. */
             200: {
                 headers: {
-                    /** @description Indicates server supports range requests */
-                    "Accept-Ranges": "bytes";
-                    /** @description Size of the response body in bytes */
-                    "Content-Length": string;
-                    /** @description File attachment information */
-                    "Content-Disposition": string;
-                    /** @description Range of bytes being sent */
-                    "Content-Range"?: string;
-                    /** @description Entity tag for cache validation */
-                    Etag: string;
-                    /** @description Last modification timestamp */
-                    "Last-Modified": string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/json": components["schemas"]["JobList"];
                 };
             };
-            /** @description File streaming response */
-            206: {
+            /** @description An unexpected error response. */
+            default: {
                 headers: {
-                    /** @description Indicates server supports range requests */
-                    "Accept-Ranges": "bytes";
-                    /** @description Size of the response body in bytes */
-                    "Content-Length": string;
-                    /** @description File attachment information */
-                    "Content-Disposition": string;
-                    /** @description Range of bytes being sent */
-                    "Content-Range"?: string;
-                    /** @description Entity tag for cache validation */
-                    Etag: string;
-                    /** @description Last modification timestamp */
-                    "Last-Modified": string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Jobs_insert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobInsertRequest"];
+            };
+        };
+        responses: {
+            /** @description The request has been accepted for processing, but processing has not yet completed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatus"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatus"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Jobs_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Jobs_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodicJobSummary"][];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodicJobCreate"];
+            };
+        };
+        responses: {
+            /** @description The request has succeeded and a new resource has been created as a result. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodicJobDetail"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_testConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncArgs"];
+            };
+        };
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodicJobDetail"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodicJobUpdate"];
+            };
+        };
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodicJobDetail"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_enable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PeriodicJobs_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has been accepted for processing, but processing has not yet completed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatus"];
                 };
             };
             /** @description An unexpected error response. */
@@ -1902,7 +3398,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -1939,14 +3435,18 @@ export interface operations {
                 order?: components["parameters"]["ShareQuery.order"];
                 /** @description Items per page */
                 limit?: components["parameters"]["ShareQuery.limit"];
+                /** @description Pagination cursor */
+                cursor?: components["parameters"]["ShareQuery.cursor"];
                 /** @description Page number */
                 page?: components["parameters"]["ShareQuery.page"];
             };
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
-            cookie?: never;
+            cookie?: {
+                share_token?: string;
+            };
         };
         requestBody?: never;
         responses: {
@@ -1977,11 +3477,12 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: string;
-                name: string;
-                fileId: string;
+                id: components["schemas"]["UUID"];
+                fileId: components["schemas"]["UUID"];
             };
-            cookie?: never;
+            cookie?: {
+                share_token?: string;
+            };
         };
         requestBody?: never;
         responses: {
@@ -2003,7 +3504,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/octet-stream": string;
                 };
             };
             /** @description File streaming response */
@@ -2024,7 +3525,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/octet-stream": string;
                 };
             };
             /** @description An unexpected error response. */
@@ -2043,7 +3544,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -2056,6 +3557,7 @@ export interface operations {
             /** @description There is no content to send for this request, but the headers may be useful. */
             204: {
                 headers: {
+                    "Set-Cookie": string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -2136,8 +3638,6 @@ export interface operations {
     Uploads_upload: {
         parameters: {
             query: {
-                /** @description Name of the part being uploaded */
-                partName: components["parameters"]["UploadQuery.partName"];
                 /** @description Original file name */
                 fileName: components["parameters"]["UploadQuery.fileName"];
                 /** @description Part number in sequence */
@@ -2146,6 +3646,8 @@ export interface operations {
                 channelId?: components["parameters"]["UploadQuery.channelId"];
                 /** @description Whether the upload content is encrypted */
                 encrypted?: components["parameters"]["UploadQuery.encrypted"];
+                /** @description Enable BLAKE3 hashing for integrity checking */
+                hashing?: components["parameters"]["UploadQuery.hashing"];
             };
             header: {
                 "Content-Length": number;
@@ -2187,6 +3689,97 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description There is no content to send for this request, but the headers may be useful. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Users_listApiKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserApiKey"][];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Users_createApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserApiKeyCreate"];
+            };
+        };
+        responses: {
+            /** @description The request has succeeded and a new resource has been created as a result. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserApiKeyCreateResult"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Users_removeApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -2448,9 +4041,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                name: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2513,7 +4104,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                id: components["schemas"]["UUID"];
             };
             cookie?: never;
         };
@@ -2525,6 +4116,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BackupExportRequest"];
+            };
+        };
+        responses: {
+            /** @description The backup bundle as gzip-compressed tar archive */
+            200: {
+                headers: {
+                    "Content-Type": string;
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_import: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Content-Type"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": string;
+            };
+        };
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupImportReport"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_preview: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Content-Type"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": string;
+            };
+        };
+        responses: {
+            /** @description The request has succeeded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupPreview"];
+                };
             };
             /** @description An unexpected error response. */
             default: {

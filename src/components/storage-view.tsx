@@ -5,6 +5,7 @@ import { filesize } from "filesize";
 import { memo, useState } from "react";
 
 import { $api } from "@/utils/api";
+import { t, tFn } from "@/i18n";
 import { bytesToGB } from "@/utils/common";
 import { UploadStatsChart } from "./charts/upload-stats";
 
@@ -62,7 +63,7 @@ const CategoryStorageCard = memo(
           </div>
           <div className="text-right">
             <p className="text-sm font-medium text-on-surface-variant capitalize">{category}</p>
-            <p className="text-lg font-bold text-on-surface">{totalFiles} Files</p>
+            <p className="text-lg font-bold text-on-surface">{tFn("filesCount")(totalFiles)}</p>
           </div>
         </div>
 
@@ -128,19 +129,19 @@ export const StorageView = memo(() => {
               <IcOutlineStorage className="size-8" />
             </div>
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-on-surface">Total Storage</h2>
-              <p className="text-on-surface-variant font-medium">Overview of your drive usage</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-on-surface">{t("totalStorage")}</h2>
+              <p className="text-on-surface-variant font-medium">{t("totalStorageDesc")}</p>
             </div>
           </div>
           <div className="flex gap-8 md:gap-12">
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-on-surface-variant">Used Space</span>
+              <span className="text-sm font-medium text-on-surface-variant">{t("usedSpace")}</span>
               <span className="text-3xl font-bold text-primary">
                 {filesize(totalStats.totalSize, { standard: "jedec" })}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-on-surface-variant">Total Files</span>
+              <span className="text-sm font-medium text-on-surface-variant">{t("totalFiles")}</span>
               <span className="text-3xl font-bold text-primary">{totalStats.totalFiles}</span>
             </div>
           </div>
@@ -163,7 +164,7 @@ export const StorageView = memo(() => {
             <div className="p-2 rounded-xl bg-secondary-container text-on-secondary-container">
               <IcOutlineDataset className="size-6" />
             </div>
-            <h3 className="text-xl font-bold text-on-surface">Upload Activity</h3>
+            <h3 className="text-xl font-bold text-on-surface">{t("uploadActivity")}</h3>
           </div>
           <UploadStatsChart days={days} setDays={setDays} stats={uploadStats as any} />
         </div>

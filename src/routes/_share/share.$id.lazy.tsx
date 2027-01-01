@@ -9,6 +9,7 @@ import { $api } from "@/utils/api";
 import { Controller, useForm } from "react-hook-form";
 import { useSessionStorage } from "usehooks-ts";
 import { SharedFileBrowser } from "@/components/shared-file-browser";
+import { t } from "@/i18n";
 
 export const Route = createLazyFileRoute("/_share/share/$id")({
   component: Component,
@@ -57,7 +58,7 @@ function ShareAccess({ id, setUnlocked, setUnlockPassword }: ShareAccessProps) {
       setUnlocked(true);
     },
     onError: () => {
-      setError("password", { message: "Invalid password" });
+      setError("password", { message: t("invalidPassword") });
     },
   });
 
@@ -75,7 +76,7 @@ function ShareAccess({ id, setUnlocked, setUnlockPassword }: ShareAccessProps) {
       <div className="size-14 bg-secondary-container flex items-center justify-center rounded">
         <PasswordIcon className="size-8 text-on-secondary-container" />
       </div>
-      <h1 className="font-medium">This link is password protected</h1>
+      <h1 className="font-medium">{t("passwordProtected")}</h1>
 
       <Controller
         name="password"
@@ -84,7 +85,7 @@ function ShareAccess({ id, setUnlocked, setUnlockPassword }: ShareAccessProps) {
         render={({ field, fieldState: { error } }) => (
           <Input
             size="lg"
-            placeholder="Enter password"
+            placeholder={t("enterPassword")}
             className="max-w-xs"
             variant="bordered"
             isInvalid={!!error}
@@ -109,7 +110,7 @@ function ShareAccess({ id, setUnlocked, setUnlockPassword }: ShareAccessProps) {
         variant="filledTonal"
         className="max-w-xs text-inherit"
       >
-        Unlock
+        {t("unlock")}
       </Button>
     </form>
   );

@@ -12,14 +12,32 @@ import type { components } from "@/lib/api";
 export const sessionOptions = queryOptions({
   queryKey: ["session"],
   queryFn: async ({ signal }) => {
-    const res = await fetchClient.GET("/auth/session", {
-      signal,
-    });
-    if (res.response.status === 204) {
-      return null;
+    try {
+      const res = await fetchClient.GET("/auth/session", {
+        signal,
+      });
+      if (res.response.status === 204) {
+        return null;
+      }
+      // 401/403 means either "not signed in" or an expired cookie: treat as
+      // unauthenticated instead of letting the route guard crash on a thrown
+      // NetworkError (which would render the router error boundary).
+      if (res.response.status === 401 || res.response.status === 403) {
+        return null;
+      }
+      return res.data;
+    } catch (error) {
+      const status =
+        error && typeof error === "object" && "status" in error
+          ? (error as { status?: unknown }).status
+          : undefined;
+      if (status === 204 || status === 401 || status === 403 || status === 404) {
+        return null;
+      }
+      throw error;
     }
-    return res.data;
   },
+  retry: false,
 });
 
 export const useSession = () => {

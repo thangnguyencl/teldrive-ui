@@ -10,6 +10,7 @@ import IconRiMoonClearLine from "~icons/ri/moon-clear-line";
 import IconIcOutlineSettingsBrightness from "~icons/ic/outline-settings-brightness";
 
 import { useTheme } from "@/components/theme-provider";
+import { t } from "@/i18n";
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();
@@ -32,11 +33,11 @@ export function ThemeToggle() {
             className="pointer-events-none absolute size-6 rotate-90 scale-0 transition-all
             dark:rotate-0 dark:scale-100"
           />
-          <span className="sr-only">Toggle theme</span>
+          <span className="sr-only">{t("toggleTheme")}</span>
         </Button>
       </DropdownTrigger>
       <DropdownMenu
-        aria-label="Theme Menu"
+        aria-label={t("themeMenu")}
         classNames={{
           base: "bg-transparent",
         }}
@@ -51,21 +52,21 @@ export function ThemeToggle() {
           onPress={() => setTheme("light")}
           startContent={<IconPhSun className="size-5" />}
         >
-          Light
+          {t("themeLight")}
         </DropdownItem>
         <DropdownItem
           key="dark"
           onPress={() => setTheme("dark")}
           startContent={<IconRiMoonClearLine className="size-5" />}
         >
-          Dark
+          {t("themeDark")}
         </DropdownItem>
         <DropdownItem
           key="system"
           onPress={() => setTheme("system")}
           startContent={<IconIcOutlineSettingsBrightness className="size-5" />}
         >
-          System
+          {t("themeSystem")}
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>

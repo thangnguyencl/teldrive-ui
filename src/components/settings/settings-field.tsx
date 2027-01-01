@@ -3,6 +3,7 @@ import { Input, Select, SelectItem, Switch } from "@tw-material/react";
 import clsx from "clsx";
 import type { SettingFieldConfig } from "@/config/settings";
 import { debounce } from "@/utils/debounce";
+import { t } from "@/i18n";
 
 interface SettingsFieldProps<T> {
   config: SettingFieldConfig<T>;
@@ -42,11 +43,11 @@ export const SettingsField = memo(
 
       if (config.type === "url" && typeof newValue === "string") {
         if (newValue && !validateUrl(newValue)) {
-          errorMessage = "Invalid URL format";
+          errorMessage = t("invalidUrl");
         }
       } else if (config.validation?.pattern && typeof newValue === "string") {
         if (newValue && !config.validation.pattern.test(newValue)) {
-          errorMessage = "Invalid format";
+          errorMessage = t("invalidFormat");
         }
       } else if (config.validation?.custom && newValue) {
         const result = config.validation.custom(newValue as any);

@@ -8,6 +8,7 @@ import PhTelegramLogoFill from "~icons/ph/telegram-logo-fill";
 import clsx from "clsx";
 import debounce from "lodash.debounce";
 
+import { t } from "@/i18n";
 import { ProfileDropDown } from "./menus/profile";
 import { SearchMenu } from "./menus/search/search";
 import { ThemeToggle } from "./menus/theme-toggle";
@@ -74,10 +75,10 @@ const SearchBar = memo(({ className }: SearchBarProps) => {
     <>
       <Input
         variant="flat"
-        placeholder="Search... (Ctrl+K)"
+        placeholder={t("searchPlaceholder")}
         enterKeyHint="search"
         autoComplete="off"
-        aria-label="search"
+        aria-label={t("searchAria")}
         value={query}
         endContent={
           <Button

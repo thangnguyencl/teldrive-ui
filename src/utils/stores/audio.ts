@@ -1,5 +1,6 @@
 import type { Tags } from "@/types";
 import { create } from "zustand";
+import { t } from "@/i18n";
 import { parseAudioMetadata } from "@/utils/tagparser";
 
 type AudioElem = HTMLAudioElement | null;
@@ -50,8 +51,8 @@ x='50' y='50'%3E%3Cpath fill='white' fill-rule='evenodd' d='M12 2.25a.75.75 0 0 
 2.75 0 0 0 0-5.5' clip-rule='evenodd'/%3E%3C/svg%3E%3C/svg%3E`
 
 const DEFAULT_METADATA: AudioMetadata = {
-  artist: "Unknown artist",
-  title: "Unknown title",
+  artist: t("unknownArtist"),
+  title: t("unknownTitle"),
   cover: DEFAULT_COVER_SVG,
 };
 

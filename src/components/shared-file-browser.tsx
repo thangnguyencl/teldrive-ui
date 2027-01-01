@@ -17,6 +17,7 @@ import { BREAKPOINTS, defaultViewId } from "@/utils/defaults";
 import { shareQueries } from "@/utils/query-options";
 import { sharefileActions, useShareFileAction } from "@/hooks/use-file-action";
 import { useModalStore } from "@/utils/stores";
+import { fbMessages } from "@/i18n/file-browser";
 import PreviewModal from "./modals/preview";
 import { $api } from "@/utils/api";
 
@@ -114,6 +115,7 @@ export const SharedFileBrowser = memo(({ password }: { password: string }) => {
   return (
     <div className="size-full m-auto">
       <FileBrowser
+        i18n={{ locale: "vi", messages: fbMessages }}
         files={files}
         folderChain={folderChain}
         onFileAction={actionHandler()}

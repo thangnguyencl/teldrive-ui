@@ -24,6 +24,7 @@ import ShowPasswordIcon from "~icons/mdi/eye-outline";
 import HidePasswordIcon from "~icons/mdi/eye-off-outline";
 import MdiProtectedOutline from "~icons/mdi/protected-outline";
 import { $api } from "@/utils/api";
+import { t, tFn } from "@/i18n";
 import { useSearch } from "@tanstack/react-router";
 
 type FileModalProps = {
@@ -70,7 +71,7 @@ const RenameDialog = memo(({ queryKey, handleClose }: RenameDialogProps) => {
 
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Rename</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("rename")}</ModalHeader>
       <ModalBody as="form" id="rename-form" onSubmit={onRename}>
         <Input
           size="lg"
@@ -85,7 +86,7 @@ const RenameDialog = memo(({ queryKey, handleClose }: RenameDialogProps) => {
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          Close
+          {t("close")}
         </Button>
         <Button
           type="submit"
@@ -95,7 +96,7 @@ const RenameDialog = memo(({ queryKey, handleClose }: RenameDialogProps) => {
           isDisabled={updateFiles.isPending || !currentFile.name}
           isLoading={updateFiles.isPending}
         >
-          Rename
+          {t("rename")}
         </Button>
       </ModalFooter>
     </>
@@ -142,7 +143,7 @@ const FolderCreateDialog = memo(({ queryKey, handleClose }: FolderCreateDialogPr
 
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Create Folder</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("createFolder")}</ModalHeader>
       <ModalBody as="form" id="create-folder-form" onSubmit={onCreate}>
         <Input
           size="lg"
@@ -150,7 +151,7 @@ const FolderCreateDialog = memo(({ queryKey, handleClose }: FolderCreateDialogPr
           classNames={{
             inputWrapper: "border-primary border-large",
           }}
-          placeholder="Folder Name or Path"
+          placeholder={t("folderNameOrPath")}
           autoFocus
           value={currentFile?.name}
           onValueChange={(value) => actions.setCurrentFile({ ...currentFile, name: value })}
@@ -158,7 +159,7 @@ const FolderCreateDialog = memo(({ queryKey, handleClose }: FolderCreateDialogPr
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          Close
+          {t("close")}
         </Button>
         <Button
           type="submit"
@@ -168,7 +169,7 @@ const FolderCreateDialog = memo(({ queryKey, handleClose }: FolderCreateDialogPr
           isDisabled={createFolder.isPending || !currentFile.name}
           isLoading={createFolder.isPending}
         >
-          {createFolder.isPending ? "Creating" : "Create"}
+          {createFolder.isPending ? t("creating") : t("create")}
         </Button>
       </ModalFooter>
     </>
@@ -198,17 +199,15 @@ const DeleteDialog = memo(({ handleClose, queryKey }: DeleteDialogProps) => {
 
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Delete Files</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("deleteFiles")}</ModalHeader>
       <ModalBody>
         <h1 className="text-large font-medium mt-2">
-          {`Are you sure to delete ${selectedFiles.length} file${
-            selectedFiles.length > 1 ? "s" : ""
-          } ?`}
+          {tFn("deleteConfirm")(selectedFiles.length)}
         </h1>
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          No
+          {t("no")}
         </Button>
         <Button
           variant="filledTonal"
@@ -217,7 +216,7 @@ const DeleteDialog = memo(({ handleClose, queryKey }: DeleteDialogProps) => {
           }}
           onPress={onDelete}
         >
-          Yes
+          {t("yes")}
         </Button>
       </ModalFooter>
     </>
@@ -316,7 +315,7 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
   return (
     <>
       <ModalHeader className="flex items-center justify-between ">
-        Share Files
+        {t("shareFiles")}
         <Button size="sm" variant="text" isIconOnly onPress={handleClose}>
           <IcRoundClose />
         </Button>
@@ -324,8 +323,8 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
       <ModalBody>
         <form className="grid grid-cols-6 gap-8 p-2 w-full overflow-y-auto">
           <div className="col-span-6 xs:col-span-3">
-            <p className="text-lg font-medium">Set expiration date</p>
-            <p className="text-sm font-normal text-on-surface-variant">Link expiration date</p>
+            <p className="text-lg font-medium">{t("setExpirationDate")}</p>
+            <p className="text-sm font-normal text-on-surface-variant">{t("linkExpirationDate")}</p>
           </div>
           <Controller
             name="expirationDate"
@@ -344,8 +343,8 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
             )}
           />
           <div className="col-span-6 xs:col-span-3">
-            <p className="text-lg font-medium">Set link password</p>
-            <p className="text-sm font-normal text-on-surface-variant">Public link password</p>
+            <p className="text-lg font-medium">{t("setLinkPassword")}</p>
+            <p className="text-sm font-normal text-on-surface-variant">{t("publicLinkPassword")}</p>
           </div>
           <Controller
             name="password"
@@ -376,7 +375,7 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
         </form>
         <Divider />
         <div className="flex justify-between">
-          <h1 className="text-large font-medium mt-2">Sharing {sharingOn ? "On" : "Off"}</h1>
+          <h1 className="text-large font-medium mt-2">{sharingOn ? t("sharingOn") : t("sharingOff")}</h1>
           <div className="flex items-center gap-3">
             {data?.protected && <MdiProtectedOutline className="text-primary" />}
 

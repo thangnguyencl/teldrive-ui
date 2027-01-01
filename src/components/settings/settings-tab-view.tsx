@@ -2,6 +2,7 @@ import { memo } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 
 import { AccountTab } from "./account-tab";
+import { BackupTab } from "./backup-tab";
 import { AppearanceTab } from "./appearance-tab";
 import { GeneralTab } from "./general-tab";
 import { InfoTab } from "./info-tab";
@@ -18,6 +19,8 @@ export const SettingsTabView = memo(() => {
       return <AccountTab />;
     case "general":
       return <GeneralTab />;
+    case "backup":
+      return <BackupTab />;
     default:
       return <InfoTab />;
   }

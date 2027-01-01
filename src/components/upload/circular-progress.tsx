@@ -2,6 +2,7 @@ import { Button } from "@tw-material/react";
 import clsx from "clsx";
 import type React from "react";
 import { memo } from "react";
+import { t } from "@/i18n";
 import IcOutlineCheckCircle from "~icons/ic/outline-check-circle";
 import IcRoundClose from "~icons/ic/round-close";
 import IcRoundErrorOutline from "~icons/ic/round-error-outline";
@@ -90,7 +91,7 @@ export const CircularProgress = memo(function CircularProgress({
           variant="text"
           onPress={onCancel}
           className="text-primary transition-all duration-200 size-6 min-w-6 absolute inset-0 [&>svg]:size-4 opacity-0 group-hover:opacity-100 bg-surface-container-high/80 backdrop-blur-sm rounded-full"
-          aria-label="Cancel upload"
+          aria-label={t("cancelUpload")}
         >
           <IcRoundClose className="size-4" />
         </Button>

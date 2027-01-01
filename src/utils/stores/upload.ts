@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { t } from "@/i18n";
 import { immer } from "zustand/middleware/immer";
 
 export enum FileUploadStatus {
@@ -244,7 +245,7 @@ export const useFileUploadStore = create<UploadState>()(
 
         if (hasFolderStructure) {
           const pathParts = relativePath.split("/");
-          const folderName = pathParts[0] || "Untitled Folder";
+          const folderName = pathParts[0] || t("untitledFolder");
           addFolder(fileList, folderName);
         } else {
           const validFiles = fileList.filter((f) => f.size > 0);

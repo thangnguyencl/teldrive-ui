@@ -9,12 +9,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useParams } from "@tanstack/react-router";
 
 import { ForwardLink } from "@/components/forward-link";
+import { t } from "@/i18n";
 
 export const categories = [
-  { id: "my-drive", name: "My Drive", icon: IconBasilGoogleDriveOutline },
-  { id: "recent", name: "Recent", icon: IconMdiRecent },
-  { id: "shared", name: "Shared", icon: ShareIcon },
-  { id: "storage", name: "Storage", icon: IconIcOutlineSdStorage },
+  { id: "my-drive", name: t("navMyDrive"), icon: IconBasilGoogleDriveOutline },
+  { id: "recent", name: t("navRecent"), icon: IconMdiRecent },
+  { id: "shared", name: t("navShared"), icon: ShareIcon },
+  { id: "storage", name: t("navStorage"), icon: IconIcOutlineSdStorage },
 ] as const;
 
 interface SidNavItemProps {

@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import { copyDataToClipboard } from "@/utils/common";
 import { scrollbarClasses } from "@/utils/classes";
 import { $api } from "@/utils/api";
+import { t } from "@/i18n";
 
 import type { components } from "@/lib/api";
 import { NetworkError } from "@/utils/fetch-throw";
@@ -36,7 +37,7 @@ import IcRoundSecurity from "~icons/ic/round-security";
 const validateBots = (value?: string) => {
   if (value) {
     const regexPattern = /^\d{10}:[A-Za-z\d_-]{35}$/gm;
-    return regexPattern.test(value) || "Invalid Token format";
+    return regexPattern.test(value) || t("invalidTokenFormat");
   }
   return false;
 };
@@ -71,10 +72,10 @@ const Session = memo(
                 valid ? "bg-green-500" : "bg-red-500",
               )}
             />
-            <p className="font-medium text-base">{appName || "Unknown"}</p>
+            <p className="font-medium text-base">{appName || t("unknown")}</p>
             {current && (
               <span className="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-medium">
-                Current
+                {t("current")}
               </span>
             )}
           </div>
@@ -95,7 +96,7 @@ const Session = memo(
 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-            <span>Created</span>
+            <span>{t("created")}</span>
             <span className="font-medium text-on-surface">•</span>
             <span className="font-medium text-on-surface">
               {formatDate(createdAt)}
@@ -103,7 +104,7 @@ const Session = memo(
           </div>
           {location && (
             <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-              <span>Location</span>
+              <span>{t("location")}</span>
               <span className="font-medium text-on-surface">•</span>
               <span className="font-medium text-on-surface">{location}</span>
             </div>
@@ -119,7 +120,7 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
   const createChannel = $api.useMutation("post", "/users/channels", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/users/channels"] });
-      toast.success("Channel Added");
+      toast.success(t("channelAdded"));
     },
   });
 
@@ -141,7 +142,7 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
 
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Create Channel</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("createChannel")}</ModalHeader>
       <ModalBody as="form" id="add-channel" onSubmit={onCreate}>
         <Input
           size="lg"
@@ -149,7 +150,7 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
           classNames={{
             inputWrapper: "border-primary border-large",
           }}
-          placeholder="Channel Name"
+          placeholder={t("channelName")}
           autoFocus
           value={channel}
           onValueChange={setChannel}
@@ -157,7 +158,7 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          Close
+          {t("close")}
         </Button>
         <Button
           type="submit"
@@ -167,7 +168,7 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
           isDisabled={createChannel.isPending || !channel}
           isLoading={createChannel.isPending}
         >
-          {createChannel.isPending ? "Creating" : "Create"}
+          {createChannel.isPending ? t("creating") : t("create")}
         </Button>
       </ModalFooter>
     </>
@@ -183,25 +184,25 @@ const BotRemoveDialog = ({
 }) => {
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Remove All Bots</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("removeAllBots")}</ModalHeader>
       <ModalBody>
         <p className="text-lg font-medium mt-2">
-          Are you sure you want to remove all bots?
+          {t("removeAllBotsConfirm")}
         </p>
         <p className="text-sm text-on-surface-variant mt-1">
-          This action cannot be undone.
+          {t("actionCannotUndo")}
         </p>
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           variant="filledTonal"
           className="font-normal bg-error-container text-on-error-container data-[hover=true]:bg-error-container/80 transition-colors"
           onPress={onRemove}
         >
-          Remove All
+          {t("removeAll")}
         </Button>
       </ModalFooter>
     </>
@@ -220,7 +221,7 @@ const ChannelDeleteDialog = ({
   const deleteChannel = $api.useMutation("delete", "/users/channels/{id}", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/users/channels"] });
-      toast.success("Channel Deleted");
+      toast.success(t("channelDeleted"));
     },
   });
 
@@ -237,15 +238,15 @@ const ChannelDeleteDialog = ({
   }, [channelId]);
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">Delete Channel</ModalHeader>
+      <ModalHeader className="flex flex-col gap-1">{t("deleteChannel")}</ModalHeader>
       <ModalBody>
         <p className="text-lg font-medium mt-2">
-          Are you sure you want to delete this channel?
+          {t("deleteChannelConfirm")}
         </p>
       </ModalBody>
       <ModalFooter>
         <Button className="font-normal" variant="text" onPress={handleClose}>
-          No
+          {t("no")}
         </Button>
         <Button
           variant="filledTonal"
@@ -255,7 +256,7 @@ const ChannelDeleteDialog = ({
           isLoading={deleteChannel.isPending}
           onPress={onDelete}
         >
-          Yes
+          {t("yes")}
         </Button>
       </ModalFooter>
     </>
@@ -349,11 +350,11 @@ export const AccountTab = memo(() => {
   const removeBots = $api.useMutation("delete", "/users/bots", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/users/config"] });
-      toast.success("All bots removed");
+      toast.success(t("allBotsRemoved"));
       setBotOpen(false);
     },
     onError: () => {
-      toast.error("Failed to remove bots");
+      toast.error(t("failedRemoveBots"));
     },
   });
 
@@ -364,17 +365,17 @@ export const AccountTab = memo(() => {
   const syncChannels = $api.useMutation("patch", "/users/channels/sync", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/users/channels"] });
-      toast.success("Channels Synced");
+      toast.success(t("channelsSynced"));
     },
     onError: async (error) => {
       if (error instanceof NetworkError) {
         const errorData =
           (await error.data?.json()) as components["schemas"]["Error"];
         toast.error(
-          `Sync failed: ${errorData.message.split(":").slice(-1)[0]!.trim()}`,
+          `${t("syncFailed")} ${errorData.message.split(":").slice(-1)[0]!.trim()}`,
         );
       } else {
-        toast.error("Sync failed: An unknown error occurred.");
+        toast.error(t("syncFailed"));
       }
     },
   });
@@ -384,14 +385,14 @@ export const AccountTab = memo(() => {
   const copyTokens = useCallback(() => {
     if (userConfig && userConfig.bots.length > 0) {
       copyDataToClipboard(userConfig.bots).then(() => {
-        toast.success("Tokens Copied");
+        toast.success(t("tokensCopied"));
       });
     }
   }, [userConfig?.bots]);
 
   const botAddition = $api.useMutation("post", "/users/bots", {
     onSuccess: () => {
-      toast.success("bots added");
+      toast.success(t("botsAdded"));
       queryClient.invalidateQueries({ queryKey: ["get", "/users/config"] });
     },
     onError: async (error) => {
@@ -405,7 +406,7 @@ export const AccountTab = memo(() => {
 
   const updateChannel = $api.useMutation("patch", "/users/channels", {
     onSuccess: () => {
-      toast.success("Default channel updated");
+      toast.success(t("defaultChannelUpdated"));
       queryClient.invalidateQueries({ queryKey: ["get", "/users/config"] });
     },
     onError: async (error) => {
@@ -413,11 +414,11 @@ export const AccountTab = memo(() => {
         const errorData =
           (await error.data?.json()) as components["schemas"]["Error"];
         toast.error(
-          `Failed to update default channel: ${errorData.message.split(":").slice(-1)[0]!.trim()}`,
+          `${t("failedUpdateDefaultChannel")} ${errorData.message.split(":").slice(-1)[0]!.trim()}`,
         );
       } else {
         toast.error(
-          "Failed to update default channel: An unknown error occurred.",
+          t("failedUpdateDefaultChannel"),
         );
       }
     },
@@ -469,9 +470,9 @@ export const AccountTab = memo(() => {
             <MaterialSymbolsSmartToy className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-semibold mb-1">Manage Bots</h3>
+            <h3 className="text-xl font-semibold mb-1">{t("manageBots")}</h3>
             <p className="text-sm text-on-surface-variant">
-              Add multiple bots to increase upload speeds.
+              {t("manageBotsDesc")}
             </p>
           </div>
         </div>
@@ -493,7 +494,7 @@ export const AccountTab = memo(() => {
                     inputWrapper:
                       "bg-surface-container data-[hover=true]:bg-surface-container-high group-data-[focus=true]:bg-surface-container-high border-none transition-colors",
                   }}
-                  placeholder="Enter tokens (one per line)"
+                  placeholder={t("enterTokens")}
                   autoComplete="off"
                   errorMessage={error ? error.message : ""}
                   isInvalid={!!error}
@@ -506,7 +507,7 @@ export const AccountTab = memo(() => {
               variant="filled"
               className="self-start px-6"
             >
-              Add Bots
+              {t("addBots")}
             </Button>
           </form>
 
@@ -514,7 +515,7 @@ export const AccountTab = memo(() => {
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-sm font-medium text-on-surface-variant">
-                  Active Bots
+                  {t("activeBots")}
                 </p>
                 <p className="text-3xl font-bold mt-1 text-primary">
                   {userConfig?.bots.length || 0}
@@ -533,7 +534,7 @@ export const AccountTab = memo(() => {
                   onPress={copyTokens}
                   isDisabled={userConfig?.bots.length === 0}
                 >
-                  Copy All
+                  {t("copyAll")}
                 </Button>
                 <Button
                   startContent={
@@ -544,7 +545,7 @@ export const AccountTab = memo(() => {
                   onPress={() => setBotOpen(true)}
                   isDisabled={userConfig?.bots.length === 0}
                 >
-                  Remove All
+                  {t("removeAll")}
                 </Button>
               </div>
             </div>
@@ -559,9 +560,9 @@ export const AccountTab = memo(() => {
               <MaterialSymbolsTv className="size-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-xl font-semibold mb-1">Channels</h3>
+              <h3 className="text-xl font-semibold mb-1">{t("channels")}</h3>
               <p className="text-sm text-on-surface-variant">
-                Manage destination channels.
+                {t("channelsDesc")}
               </p>
             </div>
           </div>
@@ -603,7 +604,7 @@ export const AccountTab = memo(() => {
         <div>
           {channelData && channelData.length > 0 ? (
             <RadioGroup
-              aria-label="Select Default Channel"
+              aria-label={t("selectDefaultChannel")}
               value={userConfig.channelId?.toString() || ""}
               onValueChange={(value) => handleSetDefaultChannel(Number(value))}
               classNames={{ wrapper: "gap-3 max-h-80 overflow-y-auto pr-2" }}
@@ -642,8 +643,7 @@ export const AccountTab = memo(() => {
           ) : (
             <div className="flex flex-col items-center justify-center py-10 text-center bg-surface-container/50 rounded-2xl border-2 border-dashed border-outline-variant/30">
               <p className="text-sm text-on-surface-variant max-w-xs">
-                No channels found. Press the sync button to fetch your channels
-                from Telegram.
+                {t("noChannels")}
               </p>
             </div>
           )}
@@ -656,9 +656,9 @@ export const AccountTab = memo(() => {
             <IcRoundSecurity className="size-6" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-semibold mb-1">Active Sessions</h3>
+            <h3 className="text-xl font-semibold mb-1">{t("activeSessions")}</h3>
             <p className="text-sm text-on-surface-variant">
-              Devices currently logged in to your account.
+              {t("activeSessionsDesc")}
             </p>
           </div>
         </div>

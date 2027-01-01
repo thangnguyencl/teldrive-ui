@@ -1,4 +1,5 @@
 import { filesize } from "@/utils/common";
+import { t } from "@/i18n";
 import { FileUploadStatus, useFileUploadStore } from "@/utils/stores";
 import { ColorsLight } from "@tw-material/file-browser";
 import { FbIcon, useIconData } from "@tw-material/file-browser";
@@ -94,12 +95,12 @@ const UploadFileEntry = memo(function UploadFileEntry({
             {!isFolder && file.size > 0 && <span>{filesize(file.size)}</span>}
             {status === FileUploadStatus.UPLOADING && (
               <span className="text-primary font-medium animate-pulse text-[10px] uppercase tracking-wider">
-                Uploading...
+                {t("uploading")}
               </span>
             )}
             {status === FileUploadStatus.FAILED && (
               <span className="text-error font-medium text-[10px] uppercase tracking-wider">
-                Failed
+                {t("failed")}
               </span>
             )}
           </div>

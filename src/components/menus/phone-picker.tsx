@@ -15,6 +15,7 @@ import type { ControllerRenderProps } from "react-hook-form";
 import { isoCodeMap, isoCodes, type FormState } from "@/components/login";
 import { scrollbarClasses } from "@/utils/classes";
 import { flags } from "@/utils/country-flags";
+import { t } from "@/i18n";
 
 interface PhoneNoPickerProps {
   field: ControllerRenderProps<FormState, "phoneCode">;
@@ -64,7 +65,7 @@ export const PhoneNoPicker = memo(({ field }: PhoneNoPickerProps) => {
         <div className="flex flex-col w-full gap-2">
           <Input
             value={value}
-            placeholder="Search country..."
+            placeholder={t("searchCountry")}
             className="w-full px-2 pt-2"
             onValueChange={setValue}
             isClearable
@@ -74,7 +75,7 @@ export const PhoneNoPicker = memo(({ field }: PhoneNoPickerProps) => {
             }}
           />
           <Listbox
-            aria-label="Country Code"
+            aria-label={t("countryCode")}
             items={codes}
             className={clsx("max-h-72 overflow-y-auto pr-1", scrollbarClasses)}
             onAction={(key) => {

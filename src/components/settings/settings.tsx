@@ -5,9 +5,11 @@ import CodiconAccount from "~icons/codicon/account";
 import CodiconSettings from "~icons/codicon/settings";
 import FluentDarkTheme20Filled from "~icons/fluent/dark-theme-20-filled";
 import IcOutlineInfo from "~icons/ic/outline-info";
+import IcBaselineBackup from "~icons/ic/baseline-backup";
 import clsx from "clsx";
 
 import { ForwardLink } from "@/components/forward-link";
+import { t } from "@/i18n";
 import { motion } from "framer-motion";
 
 const Tabs = [
@@ -27,6 +29,10 @@ const Tabs = [
     id: "info",
     icon: IcOutlineInfo,
   },
+  {
+    id: "backup",
+    icon: IcBaselineBackup,
+  },
 ];
 
 const fileRoute = getRouteApi("/_authed/settings/$tabId");
@@ -37,7 +43,7 @@ export const Settings = memo(() => {
   return (
     <div className="bg-surface container size-full rounded-xl flex flex-col md:flex-row max-w-5xl gap-6 p-4">
       <div className="flex flex-col gap-4 w-full md:w-1/4">
-        <h1 className="text-2xl font-semibold pt-2 px-2">Settings</h1>
+        <h1 className="text-2xl font-semibold pt-2 px-2">{t("settingsTitle")}</h1>
         <nav className="flex flex-row md:flex-col gap-1 overflow-x-auto no-scrollbar">
           {Tabs.map((tab) => (
             <div key={tab.id} className="relative w-auto md:w-full flex-shrink-0">
@@ -60,7 +66,17 @@ export const Settings = memo(() => {
                 )}
                 startContent={<tab.icon className="text-xl" />}
               >
-                <span className="capitalize text-xs md:text-base">{tab.id}</span>
+                <span className="capitalize text-xs md:text-base">
+                  {tab.id === "general"
+                    ? t("tabGeneral")
+                    : tab.id === "appearance"
+                      ? t("tabAppearance")
+                      : tab.id === "account"
+                        ? t("tabAccount")
+                        : tab.id === "backup"
+                          ? t("tabBackup")
+                          : t("tabInfo")}
+                </span>
               </Button>
               {params.tabId === tab.id && (
                 <motion.span

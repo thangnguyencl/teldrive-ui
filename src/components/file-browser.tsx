@@ -31,6 +31,7 @@ import {
 import { fileQueries, useSession } from "@/utils/query-options";
 import { useFileUploadStore, useModalStore } from "@/utils/stores";
 
+import { fbMessages } from "@/i18n/file-browser";
 import { FileOperationModal } from "./modals/file-operation";
 import PreviewModal from "./modals/preview";
 import { Upload } from "./upload";
@@ -126,6 +127,7 @@ export const DriveFileBrowser = memo(() => {
     <div className="size-full m-auto relative">
       <UploadDropzone isDisabled={view !== "my-drive"}>
         <FileBrowser
+          i18n={{ locale: "vi", messages: fbMessages }}
           files={files}
           folderChain={folderChain}
           onFileAction={actionHandler()}
