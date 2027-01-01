@@ -82,18 +82,32 @@ const BackupTab = memo(() => {
       if (!res.ok) {
         throw new Error(await readErrorMessage(res, t("backupExportFailed")));
       }
-      const blob = await res.blob();
       const cd = res.headers.get("Content-Disposition") || "";
       const match = /filename="([^"]+)"/.exec(cd);
-      const filename = match ? match[1] : "teldrive-backup.tar.gz";
+      let filename = match ? match[1] : "teldrive-backup.tar.gz";
+      // Chrome Android/download managers sometimes drop a trailing ".gz" from
+      // the download attribute; always keep the bundle name ending in .tar.gz.
+      if (!filename.endsWith(".tar.gz")) {
+        filename = filename.replace(/\.tar$/, ".tar.gz");
+        if (!filename.endsWith(".tar.gz")) {
+          filename = `${filename}.tar.gz`;
+        }
+      }
+      // Force a plain binary blob so the browser does not treat the response
+      // as already-compressed content and unzip/rename it locally.
+      const raw = await res.blob();
+      const blob = new Blob([raw], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
+      a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      // Revoking synchronously right after click() can abort the download on
+      // Chrome Android; keep the object URL alive for a short while.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       toast.success(t("backupExported"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("backupExportFailed"));
