@@ -114,16 +114,16 @@ export const mediaUrl = (
   id: string,
   name: string,
   path: string,
-  sessionHash: string,
+  _sessionHash?: string,
   download = false,
 ) => {
   const { settings } = useSettingsStore.getState();
   if (settings.rcloneProxy && path) {
     return `${settings.rcloneProxy}${path === "/" ? "" : path}/${encodeURIComponent(name)}`;
   }
+  // Backend endpoint: GET /api/files/{id}/content (auth via access_token cookie).
   const url = new URL(window.location.origin);
-  url.pathname = `/api/files/${id}/${name}`;
-  url.searchParams.set("hash", sessionHash);
+  url.pathname = `/api/files/${id}/content`;
   if (download) {
     url.searchParams.set("download", "1");
   }
@@ -133,11 +133,12 @@ export const mediaUrl = (
 export const sharedMediaUrl = (
   shareId: string,
   fileId: string,
-  name: string,
+  _name: string,
   download = false,
 ) => {
+  // Backend endpoint: GET /api/shares/{id}/files/{fileId}/content (share_token cookie).
   const url = new URL(window.location.origin);
-  url.pathname = `/api/shares/${shareId}/files/${fileId}/${name}`;
+  url.pathname = `/api/shares/${shareId}/files/${fileId}/content`;
   if (download) {
     url.searchParams.set("download", "1");
   }

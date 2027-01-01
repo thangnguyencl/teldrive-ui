@@ -284,7 +284,7 @@ export default memo(function PreviewModal({
               <div className="flex items-center gap-2">
                 <Button
                   as={"a"}
-                  href={assetUrl.replace("/stream", "/download")}
+                  href={assetUrl + (assetUrl.includes("?") ? "&" : "?") + "download=1"}
                   rel="noopener noreferrer"
                   className="text-on-surface"
                   variant="text"
