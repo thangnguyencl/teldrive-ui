@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef, useState } from "react";
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@tw-material/react";
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch } from "@tw-material/react";
 import toast from "react-hot-toast";
 import IcBaselineBackup from "~icons/ic/baseline-backup";
 import IcBaselineRestore from "~icons/ic/baseline-restore";
@@ -68,6 +68,8 @@ const BackupTab = memo(() => {
   const [isPreLoading, setIsPreLoading] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [includeDbDump, setIncludeDbDump] = useState(false);
+  const [restoreDbDump, setRestoreDbDump] = useState(false);
 
   const exportBundle = $api.useMutation("post", "/backup/export");
 
@@ -77,7 +79,7 @@ const BackupTab = memo(() => {
       const res = await fetch("/api/backup/export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ include_secrets: false }),
+        body: JSON.stringify({ include_secrets: false, include_db_dump: includeDbDump }),
       });
       if (!res.ok) {
         throw new Error(await readErrorMessage(res, t("backupExportFailed")));
@@ -114,7 +116,7 @@ const BackupTab = memo(() => {
     } finally {
       setIsExporting(false);
     }
-  }, []);
+  }, [includeDbDump]);
 
   const onPickFile = useCallback(async (file: File | null) => {
     setSelectedFile(file);
@@ -145,9 +147,13 @@ const BackupTab = memo(() => {
     setConfirmOpen(false);
     setIsImporting(true);
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/gzip" };
+      if (restoreDbDump) {
+        headers["X-Restore-DB"] = "1";
+      }
       const res = await fetch("/api/backup/import", {
         method: "POST",
-        headers: { "Content-Type": "application/gzip" },
+        headers,
         body: selectedFile,
       });
       if (!res.ok) {
@@ -161,7 +167,7 @@ const BackupTab = memo(() => {
     } finally {
       setIsImporting(false);
     }
-  }, [selectedFile]);
+  }, [selectedFile, restoreDbDump]);
 
   const incompatible = preview && !preview.compatible;
   const missingChannels = preview?.channel_access?.filter((c) => !c.accessible) ?? [];
@@ -181,6 +187,18 @@ const BackupTab = memo(() => {
           </div>
         </div>
         <p className="text-xs text-on-surface-variant">{t("backupExportNote")}</p>
+        <p className="text-xs text-on-surface-variant">{t("backupMetadataOnlyNote")}</p>
+        <div className="flex items-center gap-3">
+          <Switch
+            size="sm"
+            isSelected={includeDbDump}
+            onChange={(e) => setIncludeDbDump(e.target.checked)}
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-on-surface">{t("backupIncludeDbDump")}</p>
+            <p className="text-xs text-on-surface-variant">{t("backupIncludeDbDumpDesc")}</p>
+          </div>
+        </div>
         <Button
           variant="filledTonal"
           className="self-start"
@@ -302,6 +320,24 @@ const BackupTab = memo(() => {
               </div>
             )}
 
+            {preview.has_db_dump && (
+              <div className="rounded-2xl p-4 bg-secondary-container/40 border border-secondary-container text-sm text-on-surface">
+                <p className="font-semibold mb-1">{t("backupBundleHasDbDump")}</p>
+                <p className="text-xs text-on-surface-variant">
+                  {t("backupBundleHasDbDumpDesc")}
+                  {preview.db_dump_size_bytes ? ` (${formatBytes(preview.db_dump_size_bytes)})` : ""}
+                </p>
+                <div className="flex items-center gap-3 mt-3">
+                  <Switch
+                    size="sm"
+                    isSelected={restoreDbDump}
+                    onChange={(e) => setRestoreDbDump(e.target.checked)}
+                  />
+                  <span className="text-sm">{t("backupRestoreDbDump")}</span>
+                </div>
+              </div>
+            )}
+
             {preview.warnings && preview.warnings.length > 0 && (
               <ul className="list-disc pl-5 text-xs text-on-surface-variant space-y-1">
                 {preview.warnings.map((w, i) => (
@@ -344,6 +380,11 @@ const BackupTab = memo(() => {
             {report.missing_channels && report.missing_channels.length > 0 && (
               <p className="text-error">
                 {t("backupMissingChannelsWarn")}: {report.missing_channels.join(", ")}
+              </p>
+            )}
+            {report.db_restored && (
+              <p className="text-xs text-on-surface">
+                {t("backupDbRestored")}: {report.db_message || ""}
               </p>
             )}
             {report.warnings && report.warnings.length > 0 && (

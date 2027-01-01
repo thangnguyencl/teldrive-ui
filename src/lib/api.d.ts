@@ -939,6 +939,11 @@ export interface components {
         BackupExportRequest: {
             /** @default false */
             include_secrets: boolean;
+            /**
+             * @description Also append a plain SQL pg_dump of the teldrive database as postgres.dump
+             * @default false
+             */
+            include_db_dump: boolean;
         };
         BackupImportReport: {
             folder_count: number;
@@ -952,6 +957,8 @@ export interface components {
             source_user_id?: number;
             warnings?: string[];
             missing_channels?: number[];
+            db_restored?: boolean;
+            db_message?: string;
         };
         BackupPreview: {
             manifest: components["schemas"]["BundleManifest"];
@@ -969,6 +976,9 @@ export interface components {
             channel_ids: number[];
             channel_access?: components["schemas"]["ChannelAccess"][];
             has_telegram_session: boolean;
+            has_db_dump?: boolean;
+            /** Format: int64 */
+            db_dump_size_bytes?: number;
             warnings?: string[];
         };
         BundleManifest: {
@@ -4168,6 +4178,8 @@ export interface operations {
             query?: never;
             header?: {
                 "Content-Type"?: string;
+                /** @description When "1"/"true" and the bundle contains postgres.dump, replay the SQL dump into the current database before applying metadata */
+                "X-Restore-DB"?: string;
             };
             path?: never;
             cookie?: never;
