@@ -8,6 +8,7 @@ import IcBaselineUpload from "~icons/ic/baseline-upload";
 import clsx from "clsx";
 
 import { $api } from "@/utils/api";
+import { TelegramReauthModal } from "@/components/modals/telegram-reauth";
 import { t } from "@/i18n";
 import type { components } from "@/lib/api";
 import { scrollbarClasses } from "@/utils/classes";
@@ -70,6 +71,7 @@ const BackupTab = memo(() => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [includeDbDump, setIncludeDbDump] = useState(false);
   const [restoreDbDump, setRestoreDbDump] = useState(false);
+  const [reauthOpen, setReauthOpen] = useState(false);
 
   const exportBundle = $api.useMutation("post", "/backup/export");
 
@@ -346,15 +348,24 @@ const BackupTab = memo(() => {
               </ul>
             )}
 
-            <Button
-              variant="filled"
-              className="self-start"
-              isDisabled={incompatible || isImporting || isPreLoading}
-              isLoading={isImporting}
-              onPress={() => setConfirmOpen(true)}
-            >
-              {isImporting ? t("backupImporting") : t("backupImportButton")}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="filled"
+                className="self-start"
+                isDisabled={incompatible || isImporting || isPreLoading}
+                isLoading={isImporting}
+                onPress={() => setConfirmOpen(true)}
+              >
+                {isImporting ? t("backupImporting") : t("backupImportButton")}
+              </Button>
+              <Button
+                variant="filledTonal"
+                startContent={<IcBaselineRestore className="size-5" />}
+                onPress={() => setReauthOpen(true)}
+              >
+                {t("reauthConnectButton")}
+              </Button>
+            </div>
             {incompatible && (
               <p className="text-xs text-error">{t("backupIncompatibleHint")}</p>
             )}
@@ -394,6 +405,14 @@ const BackupTab = memo(() => {
                 ))}
               </ul>
             )}
+            <Button
+              variant="filledTonal"
+              className="self-start mt-1"
+              startContent={<IcBaselineRestore className="size-5" />}
+              onPress={() => setReauthOpen(true)}
+            >
+              {t("reauthConnectButton")}
+            </Button>
           </div>
         )}
       </div>
@@ -420,6 +439,16 @@ const BackupTab = memo(() => {
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      <TelegramReauthModal
+        open={reauthOpen}
+        onOpenChange={setReauthOpen}
+        onSuccess={() => {
+          setPreview(null);
+          setReport(null);
+          setSelectedFile(null);
+        }}
+      />
     </div>
   );
 });

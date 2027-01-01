@@ -33,6 +33,8 @@ import AddIcon from "~icons/material-symbols/add-circle";
 import MaterialSymbolsSmartToy from "~icons/material-symbols/smart-toy";
 import MaterialSymbolsTv from "~icons/material-symbols/tv";
 import IcRoundSecurity from "~icons/ic/round-security";
+import MaterialSymbolsLink from "~icons/material-symbols/link";
+import { TelegramReauthModal } from "@/components/modals/telegram-reauth";
 
 const validateBots = (value?: string) => {
   if (value) {
@@ -337,6 +339,7 @@ export const AccountTab = memo(() => {
   const { control, handleSubmit } = useForm<{ tokens: string }>({
     defaultValues: { tokens: "" },
   });
+  const [reauthOpen, setReauthOpen] = useState(false);
 
   const [{ data: userConfig }, { data: sessions }, { data: channelData }] =
     useSuspenseQueries({
@@ -661,6 +664,13 @@ export const AccountTab = memo(() => {
               {t("activeSessionsDesc")}
             </p>
           </div>
+          <Button
+            variant="filledTonal"
+            startContent={<MaterialSymbolsLink className="size-5" />}
+            onPress={() => setReauthOpen(true)}
+          >
+            {t("reauthButton")}
+          </Button>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
           {sessions?.map((session) => (
@@ -668,6 +678,13 @@ export const AccountTab = memo(() => {
           ))}
         </div>
       </div>
+      <TelegramReauthModal
+        open={reauthOpen}
+        onOpenChange={setReauthOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["get", "/users/sessions"] });
+        }}
+      />
     </div>
   );
 });
