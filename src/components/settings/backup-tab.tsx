@@ -1,10 +1,13 @@
-import { memo, useCallback, useRef, useState } from "react";
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch } from "@tw-material/react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch } from "@tw-material/react";
+import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import IcBaselineBackup from "~icons/ic/baseline-backup";
 import IcBaselineRestore from "~icons/ic/baseline-restore";
 import IcBaselineDownload from "~icons/ic/baseline-download";
 import IcBaselineUpload from "~icons/ic/baseline-upload";
+import IcBaselineCloudUpload from "~icons/ic/baseline-cloud-upload";
+import IcBaselineHistory from "~icons/ic/baseline-history";
 import clsx from "clsx";
 
 import { $api } from "@/utils/api";
@@ -17,6 +20,9 @@ import { scrollbarClasses } from "@/utils/classes";
 type BackupPreview = components["schemas"]["BackupPreview"];
 type BackupImportReport = components["schemas"]["BackupImportReport"];
 type ChannelAccess = components["schemas"]["ChannelAccess"];
+type BackupChannelSendResult = components["schemas"]["BackupChannelSendResult"];
+type BackupChannelLatest = components["schemas"]["BackupChannelLatest"];
+type BackupChannelRestoreResult = components["schemas"]["BackupChannelRestoreResult"];
 
 function formatBytes(n: number): string {
   if (!n || n <= 0) return "0 MB";
@@ -75,6 +81,144 @@ const BackupTab = memo(() => {
   const [reauthOpen, setReauthOpen] = useState(false);
 
   const exportBundle = $api.useMutation("post", "/backup/export");
+  const queryClient = useQueryClient();
+
+  // ---- Telegram channel backup / restore state ----
+  const [sendToChannel, setSendToChannel] = useState(false);
+  const [channelId, setChannelId] = useState<string>("");
+  const [customChannelId, setCustomChannelId] = useState<string>("");
+  const [isChannelSending, setIsChannelSending] = useState(false);
+  const [sendResult, setSendResult] = useState<BackupChannelSendResult | null>(null);
+
+  const [scanChannelId, setScanChannelId] = useState<string>("");
+  const [scanCustomChannelId, setScanCustomChannelId] = useState<string>("");
+  const [isScanning, setIsScanning] = useState(false);
+  const [latest, setLatest] = useState<BackupChannelLatest | null>(null);
+  const [latestChannelName, setLatestChannelName] = useState<string>("");
+  const [channelRestoreConfirmOpen, setChannelRestoreConfirmOpen] = useState(false);
+  const [isChannelRestoring, setIsChannelRestoring] = useState(false);
+  const [channelRestoreDbDump, setChannelRestoreDbDump] = useState(false);
+
+  const channelsQuery = $api.useQuery("get", "/users/channels");
+  const channels = useMemo(
+    () => (Array.isArray(channelsQuery.data) ? channelsQuery.data : []),
+    [channelsQuery.data],
+  );
+  const effectiveChannelId = useMemo(() => {
+    const raw = (channelId || customChannelId).trim();
+    const n = Number(raw);
+    return Number.isFinite(n) && n !== 0 ? Math.trunc(n) : 0;
+  }, [channelId, customChannelId]);
+  const effectiveScanChannelId = useMemo(() => {
+    const raw = (scanChannelId || scanCustomChannelId).trim();
+    const n = Number(raw);
+    return Number.isFinite(n) && n !== 0 ? Math.trunc(n) : 0;
+  }, [scanChannelId, scanCustomChannelId]);
+
+  // default channel selections once channels load
+  useEffect(() => {
+    if (channels.length === 0) return;
+    const firstId = channels[0].channelId ? String(channels[0].channelId) : "";
+    if (!firstId) return;
+    setChannelId((v) => v || firstId);
+    setScanChannelId((v) => v || firstId);
+  }, [channels]);
+
+  const onSendToChannel = useCallback(async () => {
+    if (effectiveChannelId === 0) {
+      toast.error(t("backupChannelRequired"));
+      return;
+    }
+    setIsChannelSending(true);
+    setSendResult(null);
+    try {
+      const res = await fetch("/api/backup/channel/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channelId: effectiveChannelId,
+          include_db_dump: includeDbDump,
+          include_secrets: false,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupChannelSendFailed")));
+      }
+      const data = (await res.json()) as BackupChannelSendResult;
+      setSendResult(data);
+      setScanChannelId(String(effectiveChannelId));
+      toast.success(t("backupChannelSent"));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupChannelSendFailed"));
+    } finally {
+      setIsChannelSending(false);
+    }
+  }, [effectiveChannelId, includeDbDump]);
+
+  const onFindLatestOnChannel = useCallback(async () => {
+    if (effectiveScanChannelId === 0) {
+      toast.error(t("backupChannelRequired"));
+      return;
+    }
+    setIsScanning(true);
+    setLatest(null);
+    setReport(null);
+    setConfirmOpen(false);
+    try {
+      const res = await fetch(
+        `/api/backup/channel/latest?channelId=${encodeURIComponent(String(effectiveScanChannelId))}`,
+      );
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupChannelSearchFailed")));
+      }
+      const data = (await res.json()) as BackupChannelLatest;
+      if (!data.found) {
+        setLatest(data);
+        toast.error(data.message || t("backupChannelNotFound"));
+        return;
+      }
+      setLatest(data);
+      const ch = channels.find((c) => c.channelId === data.channel_id);
+      setLatestChannelName(data.channel_name || ch?.channelName || "");
+      // Fetch full preview of the bundle stored on the channel (same preview
+      // endpoint semantics are done server-side: restore endpoint returns a
+      // preview; here we just show the channel metadata + verify button).
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupChannelSearchFailed"));
+    } finally {
+      setIsScanning(false);
+    }
+  }, [effectiveScanChannelId, channels]);
+
+  const onChannelRestore = useCallback(async () => {
+    if (!latest?.found || !latest.message_id) return;
+    setChannelRestoreConfirmOpen(false);
+    setIsChannelRestoring(true);
+    try {
+      const res = await fetch("/api/backup/channel/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channelId: effectiveScanChannelId,
+          messageId: latest.message_id,
+          restore_db_dump: channelRestoreDbDump,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, t("backupChannelRestoreFailed")));
+      }
+      const data = (await res.json()) as BackupChannelRestoreResult;
+      setPreview(data.preview as BackupPreview);
+      setReport(data.report as BackupImportReport);
+      setSelectedFile(null);
+      toast.success(t("backupChannelRestored"));
+      queryClient.invalidateQueries({ queryKey: ["Files_list"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("backupChannelRestoreFailed"));
+    } finally {
+      setIsChannelRestoring(false);
+    }
+  }, [effectiveScanChannelId, latest, channelRestoreDbDump, queryClient]);
 
   const onExport = useCallback(async () => {
     setIsExporting(true);
@@ -220,6 +364,86 @@ const BackupTab = memo(() => {
             />
           </span>
         </div>
+        <p className="text-xs text-on-surface-variant break-words">{t("backupChannelSecurityNote")}</p>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={sendToChannel}
+          onClick={() => setSendToChannel((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSendToChannel((v) => !v);
+            }
+          }}
+          className="flex items-start justify-between gap-3 w-full cursor-pointer select-none touch-manipulation rounded-2xl -m-1 p-1 active:bg-on-surface/5"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-on-surface break-words">{t("backupSendToChannel")}</p>
+            <p className="text-xs text-on-surface-variant break-words mt-0.5">{t("backupSendToChannelDesc")}</p>
+          </div>
+          <span
+            className="flex items-center justify-center min-w-12 min-h-12 -my-2 -mr-2 shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Switch
+              size="sm"
+              aria-label={t("backupSendToChannel")}
+              isSelected={sendToChannel}
+              onValueChange={setSendToChannel}
+            />
+          </span>
+        </div>
+
+        {sendToChannel && (
+          <div className="flex flex-col gap-3 rounded-2xl p-3 sm:p-4 bg-surface-container border border-outline-variant/30">
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-on-surface">{t("backupChannelSelect")}</span>
+              <select
+                value={channelId}
+                disabled={channels.length === 0}
+                onChange={(e) => {
+                  setChannelId(e.target.value);
+                  if (e.target.value) setCustomChannelId("");
+                }}
+                className="w-full min-h-11 rounded-2xl bg-surface-container-high px-3 py-2.5 text-sm text-on-surface border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
+              >
+                <option value="">{channels.length === 0 ? t("backupChannelNoChannels") : t("backupChannelSelectPlaceholder")}</option>
+                {channels.map((c) => (
+                  <option key={c.channelId} value={String(c.channelId ?? "")}>
+                    {c.channelName || t("backupChannelUnknown")} — {c.channelId}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Input
+              label={t("backupChannelCustomId")}
+              placeholder={t("backupChannelCustomIdPlaceholder")}
+              value={customChannelId}
+              inputMode="numeric"
+              autoComplete="off"
+              onValueChange={(v) => {
+                setCustomChannelId(v);
+                if (v.trim()) setChannelId("");
+              }}
+              classNames={{
+                inputWrapper:
+                  "bg-surface-container-high group-data-[focus=true]:bg-surface-container-high border-none",
+              }}
+            />
+            <SafeButton
+              variant="filled"
+              className="w-full sm:w-auto sm:self-start"
+              isLoading={isChannelSending}
+              disabled={isChannelSending || effectiveChannelId === 0}
+              startContent={<IcBaselineCloudUpload className="size-5 shrink-0" />}
+              onClick={onSendToChannel}
+            >
+              {isChannelSending ? t("backupChannelSending") : t("backupChannelSendButton")}
+            </SafeButton>
+          </div>
+        )}
+
         <SafeButton
           variant="filledTonal"
           className="w-full sm:w-auto sm:self-start min-h-11 touch-manipulation cursor-pointer"
@@ -229,6 +453,40 @@ const BackupTab = memo(() => {
         >
           {isExporting ? t("backupExporting") : t("backupExportButton")}
         </SafeButton>
+        {sendResult && (
+          <div className="rounded-2xl p-4 bg-secondary-container/40 border border-secondary-container flex flex-col gap-1.5 text-sm">
+            <p className="font-semibold text-on-surface">{t("backupChannelSendResultTitle")}</p>
+            <p className="break-words">
+              {t("backupChannelSendResultChannel")}:{" "}
+              <span className="text-on-surface font-medium">
+                {sendResult.channel_name ? `${sendResult.channel_name} ` : ""}(ID {sendResult.channel_id})
+              </span>
+            </p>
+            <p>
+              {t("backupChannelSendResultMessageId")}:{" "}
+              <span className="text-on-surface font-medium">{sendResult.message_id}</span>
+            </p>
+            <p className="break-all">
+              {t("backupChannelSendResultFileName")}:{" "}
+              <span className="text-on-surface font-medium">{sendResult.file_name}</span>
+            </p>
+            <p>
+              {t("backupChannelSendResultSize")}:{" "}
+              <span className="text-on-surface font-medium">{formatBytes(sendResult.size)}</span>
+              {sendResult.has_db_dump ? ` · ${t("backupChannelLatestHasDbDump")}: ${t("backupChannelLatestYes")}` : ""}
+            </p>
+            <p className="break-all text-xs">
+              {t("backupChannelSendResultSha")}: <span className="font-mono text-on-surface">{sendResult.sha256}</span>
+            </p>
+            {sendResult.caption && (
+              <p className="text-xs text-on-surface-variant whitespace-pre-wrap break-words">
+                {t("backupChannelSendResultCaption")}:
+                {"\n"}
+                {sendResult.caption}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Import */}
@@ -241,6 +499,152 @@ const BackupTab = memo(() => {
             <h3 className="text-xl font-semibold mb-1">{t("backupImportTitle")}</h3>
             <p className="text-sm text-on-surface-variant">{t("backupImportDesc")}</p>
           </div>
+        </div>
+
+        {/* Channel restore: find latest backup on a Telegram channel */}
+        <div className="flex flex-col gap-3 rounded-2xl p-3 sm:p-4 bg-surface-container border border-outline-variant/30">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-secondary-container shrink-0">
+              <IcBaselineHistory className="size-5 text-on-secondary-container" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-on-surface">{t("backupChannelSearchLatest")}</p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                {t("backupChannelSectionDesc")}
+              </p>
+            </div>
+          </div>
+          <label className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-on-surface">{t("backupChannelScanChannel")}</span>
+            <select
+              value={scanChannelId}
+              disabled={channels.length === 0}
+              onChange={(e) => {
+                setScanChannelId(e.target.value);
+                if (e.target.value) setScanCustomChannelId("");
+              }}
+              className="w-full min-h-11 rounded-2xl bg-surface-container-high px-3 py-2.5 text-sm text-on-surface border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50"
+            >
+              <option value="">
+                {channels.length === 0 ? t("backupChannelNoChannels") : t("backupChannelSelectPlaceholder")}
+              </option>
+              {channels.map((c) => (
+                <option key={c.channelId} value={String(c.channelId ?? "")}>
+                  {c.channelName || t("backupChannelUnknown")} — {c.channelId}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Input
+            label={t("backupChannelCustomId")}
+            placeholder={t("backupChannelCustomIdPlaceholder")}
+            value={scanCustomChannelId}
+            inputMode="numeric"
+            autoComplete="off"
+            onValueChange={(v) => {
+              setScanCustomChannelId(v);
+              if (v.trim()) setScanChannelId("");
+            }}
+            classNames={{
+              inputWrapper:
+                "bg-surface-container-high group-data-[focus=true]:bg-surface-container-high border-none",
+            }}
+          />
+          <SafeButton
+            variant="filledTonal"
+            className="w-full sm:w-auto sm:self-start"
+            isLoading={isScanning}
+            disabled={isScanning || effectiveScanChannelId === 0}
+            startContent={<IcBaselineHistory className="size-5 shrink-0" />}
+            onClick={onFindLatestOnChannel}
+          >
+            {isScanning ? t("backupChannelSearching") : t("backupChannelSearchLatest")}
+          </SafeButton>
+
+          {latest && latest.found && (
+            <div className="rounded-2xl p-4 bg-surface-container-high border border-outline-variant/30 flex flex-col gap-2 text-sm">
+              <p className="font-semibold text-on-surface">
+                {t("backupChannelLatestTitle")}
+                {latestChannelName ? ` — ${latestChannelName}` : ""}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <p className="break-all">
+                  <span className="text-on-surface-variant">{t("backupChannelLatestFile")}: </span>
+                  <span className="font-medium">{latest.file_name}</span>
+                </p>
+                <p>
+                  <span className="text-on-surface-variant">{t("backupChannelLatestTime")}: </span>
+                  <span className="font-medium">
+                    {latest.created_at ? new Date(latest.created_at).toLocaleString() : "—"}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-on-surface-variant">{t("backupChannelLatestSize")}: </span>
+                  <span className="font-medium">{formatBytes(latest.file_size ?? 0)}</span>
+                </p>
+                <p>
+                  <span className="text-on-surface-variant">{t("backupChannelLatestHasDbDump")}: </span>
+                  <span className="font-medium">
+                    {latest.has_db_dump ? t("backupChannelLatestYes") : t("backupChannelLatestNo")}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-on-surface-variant">{t("backupChannelLatestMessageId")}: </span>
+                  <span className="font-medium">{latest.message_id}</span>
+                </p>
+                <p className="break-all">
+                  <span className="text-on-surface-variant">{t("backupChannelLatestSha")}: </span>
+                  <span className="font-mono text-xs">{latest.sha256 || "—"}</span>
+                </p>
+              </div>
+              {latest.caption && (
+                <p className="text-xs text-on-surface-variant whitespace-pre-wrap break-words border-t border-outline-variant/30 pt-2">
+                  {latest.caption}
+                </p>
+              )}
+              {latest.has_db_dump && (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={channelRestoreDbDump}
+                  onClick={() => setChannelRestoreDbDump((v) => !v)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setChannelRestoreDbDump((v) => !v);
+                    }
+                  }}
+                  className="flex items-start justify-between gap-3 mt-1 w-full cursor-pointer select-none touch-manipulation rounded-xl -m-1 p-1 active:bg-on-surface/5"
+                >
+                  <span className="text-sm flex-1 min-w-0 break-words">{t("backupRestoreDbDump")}</span>
+                  <span
+                    className="flex items-center justify-center min-w-12 min-h-12 -my-2 -mr-1 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Switch
+                      size="sm"
+                      aria-label={t("backupRestoreDbDump")}
+                      isSelected={channelRestoreDbDump}
+                      onValueChange={setChannelRestoreDbDump}
+                    />
+                  </span>
+                </div>
+              )}
+              <SafeButton
+                variant="filled"
+                className="w-full sm:w-auto sm:self-start mt-1"
+                isLoading={isChannelRestoring}
+                disabled={isChannelRestoring}
+                startContent={<IcBaselineRestore className="size-5 shrink-0" />}
+                onClick={() => setChannelRestoreConfirmOpen(true)}
+              >
+                {isChannelRestoring ? t("backupChannelRestoring") : t("backupChannelRestoreFromChannel")}
+              </SafeButton>
+            </div>
+          )}
+          {latest && !latest.found && (
+            <p className="text-sm text-error break-words">{latest.message || t("backupChannelNotFound")}</p>
+          )}
         </div>
 
         <input
@@ -473,6 +877,39 @@ const BackupTab = memo(() => {
             </SafeButton>
             <SafeButton variant="filledTonal" className="font-normal" onClick={onImport}>
               {t("backupConfirmYes")}
+            </SafeButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      <Modal
+        isOpen={channelRestoreConfirmOpen}
+        size="md"
+        placement="center"
+        onClose={() => setChannelRestoreConfirmOpen(false)}
+        classNames={{ wrapper: "p-2 sm:p-4", base: "bg-surface w-full max-w-[calc(100vw-1rem)] shadow-none" }}
+      >
+        <ModalContent>
+          <ModalHeader className="flex flex-col gap-1 pr-10">{t("backupChannelRestoreConfirmTitle")}</ModalHeader>
+          <ModalBody>
+            <p className="text-sm text-on-surface break-words">{t("backupChannelRestoreConfirmDesc")}</p>
+            {latest?.file_name && (
+              <p className="text-sm text-on-surface mt-2 break-all">
+                {t("backupChannelLatestFile")}: <span className="font-medium">{latest.file_name}</span>
+              </p>
+            )}
+            {latest?.sha256 && (
+              <p className="text-xs text-on-surface-variant mt-1 break-all">
+                {t("backupChannelLatestSha")}: <span className="font-mono">{latest.sha256}</span>
+              </p>
+            )}
+          </ModalBody>
+          <ModalFooter>
+            <SafeButton variant="text" className="w-full sm:w-auto" onClick={() => setChannelRestoreConfirmOpen(false)}>
+              {t("cancel")}
+            </SafeButton>
+            <SafeButton variant="filledTonal" className="w-full sm:w-auto" onClick={onChannelRestore}>
+              {t("backupChannelRestoreFromChannel")}
             </SafeButton>
           </ModalFooter>
         </ModalContent>

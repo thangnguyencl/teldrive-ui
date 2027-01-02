@@ -963,6 +963,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backup/channel/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a backup bundle to a Telegram channel using the user's MTProto session */
+        post: operations["Backup_sendToChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/channel/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find the latest backup bundle stored in a Telegram channel */
+        get: operations["Backup_findLatestOnChannel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/channel/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Download the latest (or a specific) backup bundle from a Telegram channel and restore it */
+        post: operations["Backup_restoreFromChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/backup/import": {
         parameters: {
             query?: never;
@@ -1030,6 +1081,68 @@ export interface components {
              * @default false
              */
             include_db_dump: boolean;
+        };
+        BackupChannelSendRequest: {
+            /**
+             * Format: int64
+             * @description Telegram channel id to send the backup bundle to
+             */
+            channelId: number;
+            /** @default false */
+            include_secrets: boolean;
+            /**
+             * @description Also include the full postgres.dump (sensitive) in the bundle
+             * @default false
+             */
+            include_db_dump: boolean;
+            /** @description Optional extra caption text appended to the generated caption */
+            caption?: string;
+        };
+        BackupChannelSendResult: {
+            /** Format: int64 */
+            channel_id: number;
+            channel_name?: string;
+            message_id: number;
+            file_name: string;
+            /** Format: int64 */
+            size: number;
+            sha256: string;
+            has_db_dump?: boolean;
+            caption: string;
+        };
+        BackupChannelLatest: {
+            found: boolean;
+            /** Format: int64 */
+            channel_id?: number;
+            channel_name?: string;
+            message_id?: number;
+            file_name?: string;
+            /** Format: int64 */
+            file_size?: number;
+            /** Format: date-time */
+            created_at?: string;
+            has_db_dump?: boolean;
+            sha256?: string;
+            caption?: string;
+            message?: string;
+        };
+        BackupChannelRestoreRequest: {
+            /** Format: int64 */
+            channelId: number;
+            /** @description Specific message id; when omitted the latest backup on the channel is used */
+            messageId?: number;
+            /**
+             * @description Replay postgres.dump into the current database (overwrites data) when present
+             * @default false
+             */
+            restore_db_dump: boolean;
+        };
+        BackupChannelRestoreResult: {
+            preview: components["schemas"]["BackupPreview"];
+            report: components["schemas"]["BackupImportReport"];
+            message_id?: number;
+            file_name?: string;
+            sha256?: string;
         };
         BackupImportReport: {
             folder_count: number;
@@ -4438,6 +4551,104 @@ export interface operations {
                 };
                 content: {
                     "application/gzip": string;
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_sendToChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupChannelSendRequest"];
+            };
+        };
+        responses: {
+            /** @description The backup was sent to Telegram. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelSendResult"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_findLatestOnChannel: {
+        parameters: {
+            query: {
+                channelId: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest backup found on the channel. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelLatest"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_restoreFromChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupChannelRestoreRequest"];
+            };
+        };
+        responses: {
+            /** @description The restore result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelRestoreResult"];
                 };
             };
             /** @description An unexpected error response. */
