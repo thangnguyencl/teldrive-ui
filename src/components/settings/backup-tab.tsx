@@ -21,6 +21,7 @@ type BackupPreview = components["schemas"]["BackupPreview"];
 type BackupImportReport = components["schemas"]["BackupImportReport"];
 type ChannelAccess = components["schemas"]["ChannelAccess"];
 type BackupChannelSendResult = components["schemas"]["BackupChannelSendResult"];
+type BackupChannelJob = components["schemas"]["BackupChannelJob"];
 type BackupChannelLatest = components["schemas"]["BackupChannelLatest"];
 type BackupChannelRestoreResult = components["schemas"]["BackupChannelRestoreResult"];
 
@@ -34,6 +35,17 @@ function formatBytes(n: number): string {
     i++;
   }
   return `${size.toFixed(size >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+// Normalize the channel id: accept the Telegram "-100xxxxxxxxxx" form as
+// well as the plain id stored in Teldrive DB.
+function normalizeChannelId(raw: string): number {
+  let v = raw.trim();
+  if (!v) return 0;
+  v = v.replace(/^-?100(?=\d{6,})/, "");
+  v = v.replace(/^-/, "");
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
 }
 
 async function readErrorMessage(res: Response, fallback: string): Promise<string> {
@@ -104,16 +116,14 @@ const BackupTab = memo(() => {
     () => (Array.isArray(channelsQuery.data) ? channelsQuery.data : []),
     [channelsQuery.data],
   );
-  const effectiveChannelId = useMemo(() => {
-    const raw = (channelId || customChannelId).trim();
-    const n = Number(raw);
-    return Number.isFinite(n) && n !== 0 ? Math.trunc(n) : 0;
-  }, [channelId, customChannelId]);
-  const effectiveScanChannelId = useMemo(() => {
-    const raw = (scanChannelId || scanCustomChannelId).trim();
-    const n = Number(raw);
-    return Number.isFinite(n) && n !== 0 ? Math.trunc(n) : 0;
-  }, [scanChannelId, scanCustomChannelId]);
+  const effectiveChannelId = useMemo(
+    () => normalizeChannelId(customChannelId.trim() || channelId),
+    [channelId, customChannelId],
+  );
+  const effectiveScanChannelId = useMemo(
+    () => normalizeChannelId(scanCustomChannelId.trim() || scanChannelId),
+    [scanChannelId, scanCustomChannelId],
+  );
 
   // default channel selections once channels load
   useEffect(() => {
@@ -124,98 +134,268 @@ const BackupTab = memo(() => {
     setScanChannelId((v) => v || firstId);
   }, [channels]);
 
+  // ---- async channel job helpers ----
+  const [sendJobStage, setSendJobStage] = useState<string>("");
+  const [sendJobProgress, setSendJobProgress] = useState<number>(0);
+  const [sendJobError, setSendJobError] = useState<string>("");
+  const [sendJobId, setSendJobId] = useState<string>("");
+  const [scanError, setScanError] = useState<string>("");
+  const [restoreJobStage, setRestoreJobStage] = useState<string>("");
+  const [restoreJobError, setRestoreJobError] = useState<string>("");
+  const sendAbortRef = useRef<AbortController | null>(null);
+  const scanAbortRef = useRef<AbortController | null>(null);
+  const restoreAbortRef = useRef<AbortController | null>(null);
+
+  const stageLabel = (stage: string): string => {
+    switch (stage) {
+      case "queued":
+        return t("backupJobStageQueued");
+      case "packaging":
+        return t("backupJobStagePackaging");
+      case "resolving_channel":
+        return t("backupJobStageResolvingChannel");
+      case "uploading":
+        return t("backupJobStageUploading");
+      case "searching":
+        return t("backupJobStageSearching");
+      case "downloading":
+        return t("backupJobStageDownloading");
+      case "restoring":
+        return t("backupJobStageRestoring");
+      case "done":
+        return t("backupJobStageDone");
+      case "failed":
+        return t("backupJobStageFailed");
+      default:
+        return stage || "";
+    }
+  };
+
+  // fetchJson with timeout + abort: used for quick requests (start job, poll)
+  const fetchJson = async <T,>(url: string, init: RequestInit, signal: AbortSignal, timeoutMs: number): Promise<T> => {
+    const ctrl = new AbortController();
+    const onAbort = () => ctrl.abort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...init, signal: ctrl.signal });
+      if (!res.ok) {
+        const msg = await readErrorMessage(res, `HTTP ${res.status}`);
+        throw new Error(`HTTP ${res.status}: ${msg}`);
+      }
+      return (await res.json()) as T;
+    } catch (error) {
+      if (ctrl.signal.aborted) {
+        if (signal.aborted) throw new Error("aborted");
+        throw new Error(`timeout after ${Math.round(timeoutMs / 1000)}s`);
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+    }
+  };
+
+  const pollChannelJob = async <T,>(
+    jobId: string,
+    signal: AbortSignal,
+    onUpdate: (job: BackupChannelJob) => void,
+    maxDurationMs: number,
+  ): Promise<T> => {
+    const startedAt = Date.now();
+    let delay = 1000;
+    while (true) {
+      if (signal.aborted) throw new Error("aborted");
+      if (Date.now() - startedAt > maxDurationMs) throw new Error(t("backupChannelJobTimeout"));
+      await new Promise((r) => window.setTimeout(r, delay));
+      delay = Math.min(delay + 500, 3000);
+      const job = await fetchJson<BackupChannelJob>(
+        `/api/backup/channel/jobs/${encodeURIComponent(jobId)}`,
+        { method: "GET" },
+        signal,
+        20_000,
+      );
+      onUpdate(job);
+      if (job.status === "done") return job as unknown as T;
+      if (job.status === "failed") {
+        const code = job.error_code ? ` (HTTP ${job.error_code})` : "";
+        throw new Error(`${job.message || t("backupChannelSendFailed")}${code}`);
+      }
+    }
+  };
+
+  const onCancelSend = useCallback(() => {
+    sendAbortRef.current?.abort();
+    setIsChannelSending(false);
+    setSendJobStage("");
+    setSendJobProgress(0);
+    setSendJobError("");
+    toast(t("backupChannelSendCanceled"));
+  }, []);
+
   const onSendToChannel = useCallback(async () => {
-    if (effectiveChannelId === 0) {
+    const norm = effectiveChannelId;
+    if (norm === 0) {
       toast.error(t("backupChannelRequired"));
       return;
     }
+    sendAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    sendAbortRef.current = ctrl;
     setIsChannelSending(true);
     setSendResult(null);
+    setSendJobError("");
+    setSendJobId("");
+    setSendJobStage("queued");
+    setSendJobProgress(0);
     try {
-      const res = await fetch("/api/backup/channel/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          channelId: effectiveChannelId,
-          include_db_dump: includeDbDump,
-          include_secrets: false,
-        }),
-      });
-      if (!res.ok) {
-        throw new Error(await readErrorMessage(res, t("backupChannelSendFailed")));
+      const started = await fetchJson<BackupChannelJob>(
+        "/api/backup/channel/send",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelId: norm,
+            include_db_dump: includeDbDump,
+            include_secrets: false,
+          }),
+        },
+        ctrl.signal,
+        20_000,
+      );
+      setSendJobId(started.job_id);
+      const done = await pollChannelJob<BackupChannelJob>(
+        started.job_id,
+        ctrl.signal,
+        (job) => {
+          setSendJobStage(job.stage);
+          setSendJobProgress(job.progress ?? 0);
+        },
+        60 * 60 * 1000,
+      );
+      if (done.send) {
+        setSendResult(done.send as BackupChannelSendResult);
       }
-      const data = (await res.json()) as BackupChannelSendResult;
-      setSendResult(data);
-      setScanChannelId(String(effectiveChannelId));
+      setScanChannelId(String(norm));
       toast.success(t("backupChannelSent"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("backupChannelSendFailed"));
+      if (ctrl.signal.aborted) {
+        // user canceled: state already reset by onCancelSend
+        return;
+      }
+      const msg = error instanceof Error ? error.message : t("backupChannelSendFailed");
+      setSendJobError(msg);
+      setSendJobStage("");
+      toast.error(msg);
     } finally {
+      if (sendAbortRef.current === ctrl) {
+        sendAbortRef.current = null;
+      }
       setIsChannelSending(false);
+      setSendJobProgress(0);
     }
   }, [effectiveChannelId, includeDbDump]);
 
   const onFindLatestOnChannel = useCallback(async () => {
-    if (effectiveScanChannelId === 0) {
+    const norm = effectiveScanChannelId;
+    if (norm === 0) {
       toast.error(t("backupChannelRequired"));
       return;
     }
+    scanAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    scanAbortRef.current = ctrl;
     setIsScanning(true);
     setLatest(null);
     setReport(null);
+    setScanError("");
     setConfirmOpen(false);
     try {
-      const res = await fetch(
-        `/api/backup/channel/latest?channelId=${encodeURIComponent(String(effectiveScanChannelId))}`,
+      const data = await fetchJson<BackupChannelLatest>(
+        `/api/backup/channel/latest?channelId=${encodeURIComponent(String(norm))}`,
+        { method: "GET" },
+        ctrl.signal,
+        3 * 60 * 1000,
       );
-      if (!res.ok) {
-        throw new Error(await readErrorMessage(res, t("backupChannelSearchFailed")));
-      }
-      const data = (await res.json()) as BackupChannelLatest;
       if (!data.found) {
         setLatest(data);
-        toast.error(data.message || t("backupChannelNotFound"));
+        const msg = data.message || t("backupChannelNotFound");
+        setScanError(msg);
+        toast.error(msg);
         return;
       }
       setLatest(data);
       const ch = channels.find((c) => c.channelId === data.channel_id);
       setLatestChannelName(data.channel_name || ch?.channelName || "");
-      // Fetch full preview of the bundle stored on the channel (same preview
-      // endpoint semantics are done server-side: restore endpoint returns a
-      // preview; here we just show the channel metadata + verify button).
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("backupChannelSearchFailed"));
+      if (ctrl.signal.aborted) return;
+      const msg = error instanceof Error ? error.message : t("backupChannelSearchFailed");
+      setScanError(msg);
+      toast.error(msg);
     } finally {
+      if (scanAbortRef.current === ctrl) scanAbortRef.current = null;
       setIsScanning(false);
     }
   }, [effectiveScanChannelId, channels]);
 
+  const onCancelRestore = useCallback(() => {
+    restoreAbortRef.current?.abort();
+    setIsChannelRestoring(false);
+    setRestoreJobStage("");
+    setRestoreJobError("");
+  }, []);
+
   const onChannelRestore = useCallback(async () => {
     if (!latest?.found || !latest.message_id) return;
+    const norm = effectiveScanChannelId || (latest.channel_id ?? 0);
+    if (norm === 0) {
+      toast.error(t("backupChannelRequired"));
+      return;
+    }
     setChannelRestoreConfirmOpen(false);
+    restoreAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    restoreAbortRef.current = ctrl;
     setIsChannelRestoring(true);
+    setRestoreJobError("");
+    setRestoreJobStage("queued");
     try {
-      const res = await fetch("/api/backup/channel/restore", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          channelId: effectiveScanChannelId,
-          messageId: latest.message_id,
-          restore_db_dump: channelRestoreDbDump,
-        }),
-      });
-      if (!res.ok) {
-        throw new Error(await readErrorMessage(res, t("backupChannelRestoreFailed")));
+      const started = await fetchJson<BackupChannelJob>(
+        "/api/backup/channel/restore",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelId: norm,
+            messageId: latest.message_id,
+            restore_db_dump: channelRestoreDbDump,
+          }),
+        },
+        ctrl.signal,
+        20_000,
+      );
+      const done = await pollChannelJob<BackupChannelJob>(
+        started.job_id,
+        ctrl.signal,
+        (job) => setRestoreJobStage(job.stage),
+        60 * 60 * 1000,
+      );
+      const result = (done.restore ?? null) as BackupChannelRestoreResult | null;
+      if (result) {
+        setPreview(result.preview as BackupPreview);
+        setReport(result.report as BackupImportReport);
+        setSelectedFile(null);
       }
-      const data = (await res.json()) as BackupChannelRestoreResult;
-      setPreview(data.preview as BackupPreview);
-      setReport(data.report as BackupImportReport);
-      setSelectedFile(null);
       toast.success(t("backupChannelRestored"));
       queryClient.invalidateQueries({ queryKey: ["Files_list"] });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("backupChannelRestoreFailed"));
+      if (ctrl.signal.aborted) return;
+      const msg = error instanceof Error ? error.message : t("backupChannelRestoreFailed");
+      setRestoreJobError(msg);
+      setRestoreJobStage("");
+      toast.error(msg);
     } finally {
+      if (restoreAbortRef.current === ctrl) restoreAbortRef.current = null;
       setIsChannelRestoring(false);
     }
   }, [effectiveScanChannelId, latest, channelRestoreDbDump, queryClient]);
@@ -364,6 +544,9 @@ const BackupTab = memo(() => {
             />
           </span>
         </div>
+        {includeDbDump && (
+          <p className="text-xs text-amber-600 dark:text-amber-400 break-words">{t("backupChannelDbDumpSlowWarning")}</p>
+        )}
         <p className="text-xs text-on-surface-variant break-words">{t("backupChannelSecurityNote")}</p>
         <div
           role="button"
@@ -431,16 +614,53 @@ const BackupTab = memo(() => {
                   "bg-surface-container-high group-data-[focus=true]:bg-surface-container-high border-none",
               }}
             />
-            <SafeButton
-              variant="filled"
-              className="w-full sm:w-auto sm:self-start"
-              isLoading={isChannelSending}
-              disabled={isChannelSending || effectiveChannelId === 0}
-              startContent={<IcBaselineCloudUpload className="size-5 shrink-0" />}
-              onClick={onSendToChannel}
-            >
-              {isChannelSending ? t("backupChannelSending") : t("backupChannelSendButton")}
-            </SafeButton>
+            <p className="text-xs text-on-surface-variant break-words">{t("backupChannelIdHint")}</p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              {!isChannelSending ? (
+                <SafeButton
+                  variant="filled"
+                  className="w-full sm:w-auto sm:self-start"
+                  disabled={effectiveChannelId === 0}
+                  startContent={<IcBaselineCloudUpload className="size-5 shrink-0" />}
+                  onClick={onSendToChannel}
+                >
+                  {sendJobError ? t("backupChannelRetry") : t("backupChannelSendButton")}
+                </SafeButton>
+              ) : (
+                <>
+                  <SafeButton
+                    variant="filled"
+                    className="w-full sm:w-auto sm:self-start"
+                    isLoading
+                  >
+                    {sendJobStage ? stageLabel(sendJobStage) : t("backupChannelSending")}
+                  </SafeButton>
+                  <SafeButton variant="text" className="w-full sm:w-auto" onClick={onCancelSend}>
+                    {t("backupChannelCancel")}
+                  </SafeButton>
+                </>
+              )}
+            </div>
+            {isChannelSending && (
+              <div className="flex flex-col gap-1">
+                <div className="h-2 w-full rounded-full bg-surface-container-high overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-500"
+                    style={{ width: `${Math.max(5, Math.min(100, sendJobProgress || 5))}%` }}
+                  />
+                </div>
+                <p className="text-xs text-on-surface-variant">
+                  {sendJobId ? `Job ${sendJobId.slice(0, 8)}… · ` : ""}
+                  {sendJobProgress > 0 ? `${sendJobProgress}%` : ""}
+                </p>
+              </div>
+            )}
+            {!isChannelSending && sendJobError && (
+              <div className="rounded-xl p-3 bg-error-container/40 border border-error/40 text-sm text-on-error-container break-words">
+                <p className="font-medium mb-1">{t("backupChannelSendFailed")}</p>
+                <p className="text-xs break-words">{sendJobError}</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -630,19 +850,37 @@ const BackupTab = memo(() => {
                   </span>
                 </div>
               )}
-              <SafeButton
-                variant="filled"
-                className="w-full sm:w-auto sm:self-start mt-1"
-                isLoading={isChannelRestoring}
-                disabled={isChannelRestoring}
-                startContent={<IcBaselineRestore className="size-5 shrink-0" />}
-                onClick={() => setChannelRestoreConfirmOpen(true)}
-              >
-                {isChannelRestoring ? t("backupChannelRestoring") : t("backupChannelRestoreFromChannel")}
-              </SafeButton>
+              {!isChannelRestoring ? (
+                <SafeButton
+                  variant="filled"
+                  className="w-full sm:w-auto sm:self-start mt-1"
+                  startContent={<IcBaselineRestore className="size-5 shrink-0" />}
+                  onClick={() => setChannelRestoreConfirmOpen(true)}
+                >
+                  {t("backupChannelRestoreFromChannel")}
+                </SafeButton>
+              ) : (
+                <div className="flex flex-col sm:flex-row gap-2 mt-1">
+                  <SafeButton variant="filled" className="w-full sm:w-auto" isLoading>
+                    {restoreJobStage ? stageLabel(restoreJobStage) : t("backupChannelRestoring")}
+                  </SafeButton>
+                  <SafeButton variant="text" className="w-full sm:w-auto" onClick={onCancelRestore}>
+                    {t("backupChannelCancelJob")}
+                  </SafeButton>
+                </div>
+              )}
+              {!isChannelRestoring && restoreJobError && (
+                <div className="rounded-xl p-3 bg-error-container/40 border border-error/40 text-sm text-on-error-container break-words">
+                  <p className="font-medium mb-1">{t("backupChannelRestoreFailed")}</p>
+                  <p className="text-xs break-words">{restoreJobError}</p>
+                </div>
+              )}
             </div>
           )}
-          {latest && !latest.found && (
+          {scanError && !isScanning && (
+            <p className="text-sm text-error break-words">{scanError}</p>
+          )}
+          {latest && !latest.found && !scanError && (
             <p className="text-sm text-error break-words">{latest.message || t("backupChannelNotFound")}</p>
           )}
         </div>

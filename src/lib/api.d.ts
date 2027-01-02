@@ -972,8 +972,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send a backup bundle to a Telegram channel using the user's MTProto session */
+        /** Start an async job that sends a backup bundle to a Telegram channel using the user's MTProto session */
         post: operations["Backup_sendToChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backup/channel/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the status/result of an async Telegram channel backup/restore job */
+        get: operations["Backup_getChannelJob"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1006,7 +1023,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Download the latest (or a specific) backup bundle from a Telegram channel and restore it */
+        /** Start an async job that downloads the latest (or a specific) backup bundle from a Telegram channel and restores it */
         post: operations["Backup_restoreFromChannel"];
         delete?: never;
         options?: never;
@@ -1081,6 +1098,26 @@ export interface components {
              * @default false
              */
             include_db_dump: boolean;
+        };
+        BackupChannelJob: {
+            job_id: string;
+            /** @enum {string} */
+            kind: "send" | "restore";
+            /** @enum {string} */
+            status: "running" | "done" | "failed";
+            /** @description Current stage, e.g. packaging, resolving_channel, uploading, searching, downloading, restoring, done, failed */
+            stage: string;
+            /** @description Optional 0-100 progress percentage */
+            progress?: number;
+            /** @description Human readable status / error message */
+            message?: string;
+            error_code?: number;
+            /** Format: int64 */
+            channel_id?: number;
+            send?: components["schemas"]["BackupChannelSendResult"];
+            restore?: components["schemas"]["BackupChannelRestoreResult"];
+            /** Format: date-time */
+            created_at?: string;
         };
         BackupChannelSendRequest: {
             /**
@@ -4583,7 +4620,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BackupChannelSendResult"];
+                    "application/json": components["schemas"]["BackupChannelJob"];
+                };
+            };
+            /** @description The backup job was started; poll /backup/channel/jobs/{id}. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelJob"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    Backup_getChannelJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelJob"];
                 };
             };
             /** @description An unexpected error response. */
@@ -4648,7 +4725,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BackupChannelRestoreResult"];
+                    "application/json": components["schemas"]["BackupChannelJob"];
+                };
+            };
+            /** @description The restore job was started; poll /backup/channel/jobs/{id}. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupChannelJob"];
                 };
             };
             /** @description An unexpected error response. */
