@@ -1,6 +1,7 @@
 import type { SetValue } from "@/types";
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { Button, Input } from "@tw-material/react";
+import { Input } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import PasswordIcon from "~icons/carbon/password";
 import ShowPasswordIcon from "~icons/mdi/eye-outline";
 import HidePasswordIcon from "~icons/mdi/eye-off-outline";
@@ -96,22 +97,27 @@ function ShareAccess({ id, setUnlocked, setUnlockPassword }: ShareAccessProps) {
             autoSave="off"
             type={showPassword ? "text" : "password"}
             endContent={
-              <Button isIconOnly className="size-8 min-w-8" variant="text" onPress={togglePassword}>
+              <SafeButton
+                isIconOnly
+                className="!size-10 !min-w-10"
+                variant="text"
+                aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                onClick={togglePassword}
+              >
                 {showPassword ? <HidePasswordIcon /> : <ShowPasswordIcon />}
-              </Button>
+              </SafeButton>
             }
           />
         )}
       />
-      <Button
+      <SafeButton
         isLoading={unLockMutation.isPending}
-        fullWidth
         type="submit"
         variant="filledTonal"
-        className="max-w-xs text-inherit"
+        className="max-w-xs w-full"
       >
         {t("unlock")}
-      </Button>
+      </SafeButton>
     </form>
   );
 }

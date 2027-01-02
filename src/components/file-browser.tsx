@@ -4,11 +4,11 @@ import { getRouteApi } from "@tanstack/react-router";
 import {
   FbActions,
   FileBrowser,
-  FileContextMenu,
   FileList,
   FileNavbar,
   FileToolbar,
 } from "@tw-material/file-browser";
+import { AppFileContextMenu } from "@/components/file-context-menu";
 import type {
   StateSnapshot,
   VirtuosoGridHandle,
@@ -153,7 +153,7 @@ export const DriveFileBrowser = memo(() => {
             loadNextPage={fetchNextPage}
             ref={listRef}
           />
-          <FileContextMenu />
+          <AppFileContextMenu />
         </FileBrowser>
       </UploadDropzone>
 

@@ -1,28 +1,30 @@
 import type { FC } from "react";
-import { Button, type ButtonProps } from "@tw-material/react";
 import { useClipboard } from "@nextui-org/use-clipboard";
 import CheckLinearIcon from "~icons/ic/round-check";
 import CopyLinearIcon from "~icons/mingcute/copy-2-line";
 
-export interface CopyButtonProps extends ButtonProps {
+export interface CopyButtonProps {
   value?: string;
+  isDisabled?: boolean;
+  className?: string;
 }
 
-export const CopyButton: FC<CopyButtonProps> = ({ value, ...buttonProps }) => {
+export const CopyButton: FC<CopyButtonProps> = ({ value, isDisabled, className = "" }) => {
   const { copy, copied } = useClipboard();
 
   const handleCopy = () => {
+    if (isDisabled) return;
     copy(value);
   };
 
   return (
-    <Button
-      isIconOnly
-      className="z-50 border-1 before:content-[''] before:block before:z-[-1] before:absolute before:inset-0"
-      variant="filledTonal"
-      onPress={handleCopy}
-      disableRipple
-      {...buttonProps}
+    <button
+      type="button"
+      disabled={isDisabled}
+      onClick={handleCopy}
+      aria-label={copied ? "Đã sao chép" : "Sao chép"}
+      className={`inline-flex items-center justify-center relative size-11 min-w-11 rounded-full bg-secondary-container text-on-secondary-container touch-manipulation cursor-pointer active:scale-95 transition-transform disabled:opacity-50 disabled:pointer-events-none ${className}`}
+      style={{ WebkitTapHighlightColor: "transparent" }}
     >
       <CheckLinearIcon
         className="absolute size-6 opacity-0 scale-50  data-[visible=true]:opacity-100 data-[visible=true]:scale-100 transition-transform-opacity"
@@ -32,6 +34,6 @@ export const CopyButton: FC<CopyButtonProps> = ({ value, ...buttonProps }) => {
         className="absolute size-6 opacity-0 scale-50 data-[visible=true]:opacity-100 data-[visible=true]:scale-100 transition-transform-opacity"
         data-visible={!copied}
       />
-    </Button>
+    </button>
   );
 };

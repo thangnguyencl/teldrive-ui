@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Button } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import IconIcRoundFullscreen from "~icons/ic/round-fullscreen";
 import IconIcRoundFullscreenExit from "~icons/ic/round-fullscreen-exit";
 import clsx from "clsx";
@@ -13,18 +13,18 @@ export const WideScreen = memo(({ children }: WideScreenProps) => {
   return (
     <div className="relative w-full md:w-4/5 overflow-hidden h-[calc(100%-2rem)] mx-auto">
       <div className={clsx("size-full", fullscreen ? "fixed inset-0 z-50" : "relative")}>
-        <Button
+        <SafeButton
           isIconOnly
           className="absolute bottom-2 right-5 z-[100]"
           variant="filled"
-          onPress={toggle}
+          onClick={toggle}
         >
           {fullscreen ? (
             <IconIcRoundFullscreenExit className="pointer-events-none" />
           ) : (
             <IconIcRoundFullscreen className="pointer-events-none" />
           )}
-        </Button>
+        </SafeButton>
         {children}
       </div>
     </div>

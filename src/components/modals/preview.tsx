@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useState } from "react";
 import type { BrowseView, Session } from "@/types";
 import { FbIcon, type FileData, useIconData } from "@tw-material/file-browser";
-import { Button, Modal, ModalContent } from "@tw-material/react";
+import { Modal, ModalContent } from "@tw-material/react";
 import IconIcRoundArrowBack from "~icons/ic/round-arrow-back";
 import IconIcRoundNavigateBefore from "~icons/ic/round-navigate-before";
 import IconIcRoundNavigateNext from "~icons/ic/round-navigate-next";
@@ -14,6 +14,8 @@ import ImagePreview from "@/components/previews/image-preview";
 import PDFPreview from "@/components/previews/pdf-preview";
 import { WideScreen } from "@/components/previews/wide-screen";
 import { mediaUrl, sharedMediaUrl } from "@/utils/common";
+import { t } from "@/i18n";
+import { SafeButton } from "@/components/safe-button";
 import { defaultSortState } from "@/utils/defaults";
 import { preview } from "@/utils/preview-type";
 import { useModalStore } from "@/utils/stores";
@@ -91,16 +93,14 @@ interface ControlButtonProps {
 
 const ControlButton = ({ type, onPress }: ControlButtonProps) => {
   return (
-    <Button
-      className="data-[hover=true]:bg-zinc-100/hover text-on-surface size-8 min-w-8 px-0"
+    <SafeButton
       variant="text"
-      onPointerDown={(e) => {
-        e.preventDefault();
-        onPress();
-      }}
+      className="text-on-surface !size-10 !min-w-10 !p-0"
+      aria-label={type === "next" ? t("nextFile") : t("prevFile")}
+      onClick={onPress}
     >
       {type === "next" ? <IconIcRoundNavigateNext /> : <IconIcRoundNavigateBefore />}
-    </Button>
+    </SafeButton>
   );
 };
 
@@ -262,13 +262,14 @@ export default memo(function PreviewModal({
           <div className="px-4 size-full grid grid-rows-[4rem_1fr] gap-2">
             <div className="flex justify-between w-full relative">
               <div className="flex items-center gap-3 w-full max-w-[calc(50%-5rem)]">
-                <Button
+                <SafeButton
                   variant="text"
-                  className="data-[hover=true]:bg-zinc-300/hover dark:data-[hover=true]:bg-zinc-500/hover text-inherit"
+                  className="text-inherit !size-11 !min-w-11 !p-0"
+                  aria-label={t("close")}
                   onClick={handleClose}
                 >
                   <IconIcRoundArrowBack className="size-6" />
-                </Button>
+                </SafeButton>
                 <FbIcon icon={icon} className="size-6 min-w-6 hidden sm:block" />
                 <h6
                   className="truncate text-label-large font-normal text-inherit hidden sm:block"
@@ -282,16 +283,14 @@ export default memo(function PreviewModal({
                 <ControlButton type="next" onPress={() => nextItem()} />
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  as={"a"}
+                <a
                   href={assetUrl + (assetUrl.includes("?") ? "&" : "?") + "download=1"}
                   rel="noopener noreferrer"
-                  className="text-on-surface"
-                  variant="text"
-                  isIconOnly
+                  aria-label={t("download")}
+                  className="inline-flex items-center justify-center size-11 min-w-11 rounded-full text-on-surface touch-manipulation active:bg-on-surface/10"
                 >
-                  <DownloadIcon />
-                </Button>
+                  <DownloadIcon className="size-6" />
+                </a>
               </div>
             </div>
             {renderPreview()}

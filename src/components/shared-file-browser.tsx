@@ -4,11 +4,11 @@ import { getRouteApi } from "@tanstack/react-router";
 import {
   FbActions,
   FileBrowser,
-  FileContextMenu,
   FileList,
   FileNavbar,
   FileToolbar,
 } from "@tw-material/file-browser";
+import { AppFileContextMenu } from "@/components/file-context-menu";
 import type { StateSnapshot, VirtuosoGridHandle, VirtuosoHandle } from "react-virtuoso";
 import useBreakpoint from "use-breakpoint";
 
@@ -132,7 +132,7 @@ export const SharedFileBrowser = memo(({ password }: { password: string }) => {
           loadNextPage={fetchNextPage}
           ref={listRef}
         />
-        <FileContextMenu />
+        <AppFileContextMenu />
       </FileBrowser>
       {modalOperation === FbActions.OpenFiles.id && modalOpen && (
         <PreviewModal shareId={params.id} files={files} view="shared" path="" />

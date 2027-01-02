@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
-import { Button, Slider } from "@tw-material/react";
+import { Slider } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import IconPauseCircle from "~icons/ic/round-pause-circle";
 import IconPlayCircle from "~icons/ic/round-play-circle";
 import IconVolume1 from "~icons/lucide/volume-1";
@@ -177,34 +178,34 @@ const TopControls = memo(() => {
 
   return (
     <div className="flex w-full items-center justify-center gap-3">
-      <Button
+      <SafeButton
         isIconOnly
         className="text-inherit"
         variant="text"
-        onPress={() => handlers.prevItem("audio")}
+        onClick={() => handlers.prevItem("audio")}
       >
         <IconSkipPreviousBold />
-      </Button>
-      <Button
+      </SafeButton>
+      <SafeButton
         variant="text"
         className="text-inherit size-14"
         isIconOnly
-        onPress={actions.togglePlay}
+        onClick={actions.togglePlay}
       >
         {isPlaying ? (
           <IconPauseCircle className="!size-12" />
         ) : (
           <IconPlayCircle className="!size-12" />
         )}
-      </Button>
-      <Button
+      </SafeButton>
+      <SafeButton
         isIconOnly
         className="text-inherit"
         variant="text"
-        onPress={() => handlers.nextItem("audio")}
+        onClick={() => handlers.nextItem("audio")}
       >
         <IconSkipNextBold />
-      </Button>
+      </SafeButton>
     </div>
   );
 });
@@ -221,22 +222,22 @@ const BottomControls = memo(() => {
 
   return (
     <div className="flex w-full items-center justify-center gap-3">
-      <Button
+      <SafeButton
         isIconOnly
         className="text-inherit"
         variant="text"
-        onPress={actions.toggleLooping}
+        onClick={actions.toggleLooping}
       >
         {looping ? <IconRepeatOneFill /> : <IconRepeat2Fill />}
-      </Button>
-      <Button
+      </SafeButton>
+      <SafeButton
         isIconOnly
         className="text-inherit"
         variant="text"
-        onPress={actions.toggleMute}
+        onClick={actions.toggleMute}
       >
         {getVolumeIcon(volume, muted)}
-      </Button>
+      </SafeButton>
       <VolumeSlider />
     </div>
   );

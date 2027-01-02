@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
-import { Button, Input, Spinner } from "@tw-material/react";
+import { Input, Spinner } from "@tw-material/react";
 import { AsYouType, getPhoneCode, type CountryCode } from "libphonenumber-js";
 import meta from "libphonenumber-js/metadata.min.json";
 import { Controller, useForm } from "react-hook-form";
@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 
 import QrCode from "@/components/qr-code";
 import { TelegramIcon } from "@/components/telegram-icon";
+import { SafeButton } from "@/components/safe-button";
 
 import { PhoneNoPicker } from "./menus/phone-picker";
 import { getCountryCode } from "@/utils/common";
@@ -635,15 +636,14 @@ const Login = memo(() => {
               setPasswordLogin((prev) => ({ ...prev, password: e.target.value }))
             }
           />
-          <Button
+          <SafeButton
             type="submit"
-            fullWidth
             variant="filledTonal"
             isLoading={isPasswordLoading}
-            className="max-w-xs text-inherit"
+            className="w-full max-w-xs"
           >
             {isPasswordLoading ? t("pleaseWait") : t("login")}
-          </Button>
+          </SafeButton>
         </form>
       </div>
     );
@@ -840,19 +840,18 @@ const Login = memo(() => {
 
         <div className="flex flex-col gap-6 w-full items-center mt-4">
           {(state.loginType === "phone" || state.step === 3) && (
-            <Button
+            <SafeButton
               type="submit"
-              fullWidth
               variant="filledTonal"
               isLoading={state.isLoading}
-              className="max-w-xs text-inherit"
+              className="w-full max-w-xs"
             >
               {state.isLoading
                 ? t("pleaseWait")
                 : state.step === 1
                   ? t("next")
                   : t("login")}
-            </Button>
+            </SafeButton>
           )}
           {state.step !== 3 && (
             <ActionButton

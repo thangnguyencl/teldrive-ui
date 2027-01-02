@@ -26,6 +26,13 @@ export interface SafeButtonProps
   isLoading?: boolean;
   isIconOnly?: boolean;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  /**
+   * Compatibility with @tw-material/react trigger components
+   * (DropdownTrigger/PopoverTrigger inject `onPress` into the child when the
+   * child is their Button; because SafeButton renders a native button they
+   * may pass onPress instead of onClick).
+   */
+  onPress?: (e?: unknown) => void;
 }
 
 const variantClasses: Record<SafeButtonVariant, string> = {
@@ -49,12 +56,14 @@ export const SafeButton = memo(
       isIconOnly = false,
       disabled,
       onClick,
+      onPress,
       type = "button",
       ...rest
     },
     ref,
   ) {
     const isDisabled = disabled || isLoading;
+    const { style, ...domProps } = rest;
     return (
       <button
         ref={ref}
@@ -66,6 +75,7 @@ export const SafeButton = memo(
             return;
           }
           onClick?.(e);
+          onPress?.(e);
         }}
         className={clsx(
           "inline-flex items-center justify-center gap-2 rounded-full font-medium select-none",
@@ -77,8 +87,8 @@ export const SafeButton = memo(
           variantClasses[variant],
           className,
         )}
-        style={{ WebkitTapHighlightColor: "transparent", ...rest.style }}
-        {...rest}
+        {...domProps}
+        style={{ WebkitTapHighlightColor: "transparent", ...style }}
       >
         {isLoading ? (
           <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent shrink-0" />

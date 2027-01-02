@@ -1,18 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-  Avatar,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-} from "@tw-material/react";
+import { Avatar, Dropdown, DropdownItem, DropdownMenu } from "@tw-material/react";
 import IconBaselineLogout from "~icons/ic/baseline-logout";
 import IconOutlineSettings from "~icons/ic/outline-settings";
 
 import { useSession } from "@/utils/query-options";
 import { $api } from "@/utils/api";
 import { t } from "@/i18n";
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 
 export function ProfileDropDown() {
   const [session] = useSession();
@@ -27,27 +21,42 @@ export function ProfileDropDown() {
     });
   }, [signOut]);
 
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   return (
     <Dropdown
+      isOpen={open}
+      onOpenChange={setOpen}
+      triggerRef={triggerRef}
       classNames={{
         content:
           "min-w-40 bg-surface-container-high border border-outline-variant/30 rounded-2xl shadow-2xl",
       }}
     >
-      <DropdownTrigger>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={t("profileMenu")}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center justify-center rounded-full size-11 min-w-11 touch-manipulation cursor-pointer active:scale-95 transition-transform"
+        style={{ WebkitTapHighlightColor: "transparent" }}
+      >
         <Avatar
-          as="button"
           size="sm"
           showFallback
-          className="outline-none shrink-0 hover:ring-4 ring-on-surface/5 transition-all"
+          className="outline-none pointer-events-none hover:ring-4 ring-on-surface/5 transition-all"
           src={"/api/users/profile/profile.jpeg"}
         />
-      </DropdownTrigger>
+      </button>
       <DropdownMenu
         aria-label={t("profileMenu")}
         onAction={(key) => {
           if (String(key) === "settings") {
             navigate({ to: "/settings/$tabId", params: { tabId: "general" } });
+          } else if (String(key) === "logout") {
+            onSignOut();
           }
         }}
         classNames={{
@@ -80,7 +89,6 @@ export function ProfileDropDown() {
           key="logout"
           className="text-error data-[hover=true]:bg-error/10 data-[hover=true]:text-error"
           endContent={<IconBaselineLogout className="size-5" />}
-          onPress={onSignOut}
         >
           {t("logout")}
         </DropdownItem>

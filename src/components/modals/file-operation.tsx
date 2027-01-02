@@ -24,6 +24,7 @@ import ShowPasswordIcon from "~icons/mdi/eye-outline";
 import HidePasswordIcon from "~icons/mdi/eye-off-outline";
 import MdiProtectedOutline from "~icons/mdi/protected-outline";
 import { $api } from "@/utils/api";
+import { SafeButton } from "@/components/safe-button";
 import { t, tFn } from "@/i18n";
 import { useSearch } from "@tanstack/react-router";
 
@@ -85,19 +86,18 @@ const RenameDialog = memo(({ queryKey, handleClose }: RenameDialogProps) => {
         />
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("close")}
-        </Button>
-        <Button
+        </SafeButton>
+        <SafeButton
           type="submit"
-          className="font-normal"
           variant="filledTonal"
           form="rename-form"
-          isDisabled={updateFiles.isPending || !currentFile.name}
+          disabled={updateFiles.isPending || !currentFile.name}
           isLoading={updateFiles.isPending}
         >
           {t("rename")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -158,19 +158,18 @@ const FolderCreateDialog = memo(({ queryKey, handleClose }: FolderCreateDialogPr
         />
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("close")}
-        </Button>
-        <Button
+        </SafeButton>
+        <SafeButton
           type="submit"
           form="create-folder-form"
-          className="font-normal"
           variant="filledTonal"
-          isDisabled={createFolder.isPending || !currentFile.name}
+          disabled={createFolder.isPending || !currentFile.name}
           isLoading={createFolder.isPending}
         >
           {createFolder.isPending ? t("creating") : t("create")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -206,18 +205,12 @@ const DeleteDialog = memo(({ handleClose, queryKey }: DeleteDialogProps) => {
         </h1>
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("no")}
-        </Button>
-        <Button
-          variant="filledTonal"
-          classNames={{
-            base: "font-normal",
-          }}
-          onPress={onDelete}
-        >
+        </SafeButton>
+        <SafeButton variant="filledTonal" onClick={onDelete}>
           {t("yes")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -316,9 +309,9 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
     <>
       <ModalHeader className="flex items-center justify-between ">
         {t("shareFiles")}
-        <Button size="sm" variant="text" isIconOnly onPress={handleClose}>
+        <SafeButton variant="text" isIconOnly className="!size-11 !min-w-11" onClick={handleClose}>
           <IcRoundClose />
-        </Button>
+        </SafeButton>
       </ModalHeader>
       <ModalBody>
         <form className="grid grid-cols-6 gap-8 p-2 w-full overflow-y-auto">
@@ -360,14 +353,15 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
                 type={showPassword ? "text" : "password"}
                 {...field}
                 endContent={
-                  <Button
+                  <SafeButton
                     isIconOnly
-                    className="size-8 min-w-8"
+                    className="!size-10 !min-w-10"
                     variant="text"
-                    onPress={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                    onClick={() => setShowPassword((prev) => !prev)}
                   >
                     {showPassword ? <HidePasswordIcon /> : <ShowPasswordIcon />}
-                  </Button>
+                  </SafeButton>
                 }
               />
             )}
@@ -379,7 +373,7 @@ const ShareFileDialog = memo(({ handleClose }: ShareFileDialogProps) => {
           <div className="flex items-center gap-3">
             {data?.protected && <MdiProtectedOutline className="text-primary" />}
 
-            <Switch size="md" isSelected={sharingOn} onChange={onShareChange} />
+            <Switch size="md" isSelected={sharingOn} onValueChange={onShareChange} />
           </div>
         </div>
       </ModalBody>

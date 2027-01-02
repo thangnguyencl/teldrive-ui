@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { useFilter } from "@react-aria/i18n";
 import {
   Divider,
@@ -7,7 +7,6 @@ import {
   ListboxItem,
   Popover,
   PopoverContent,
-  PopoverTrigger,
 } from "@tw-material/react";
 import clsx from "clsx";
 import type { ControllerRenderProps } from "react-hook-form";
@@ -27,6 +26,7 @@ export const PhoneNoPicker = memo(({ field }: PhoneNoPickerProps) => {
   });
 
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const [value, setValue] = useState("");
 
@@ -48,19 +48,22 @@ export const PhoneNoPicker = memo(({ field }: PhoneNoPickerProps) => {
       triggerScaleOnOpen={false}
       isOpen={isOpen}
       onOpenChange={(open) => setIsOpen(open)}
+      triggerRef={triggerRef}
     >
-      <PopoverTrigger>
-        <button
-          type="button"
-          className="outline-none flex gap-3 items-center shrink-0"
-        >
-          <TriggerIcon width={30} height={20} className="rounded-sm" />
-          <span className="text-on-surface font-medium min-w-10">
-            {isoCodeMap[field.value].value}
-          </span>
-          <Divider className="h-6" orientation="vertical" />
-        </button>
-      </PopoverTrigger>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={t("countryCode")}
+        onClick={() => setIsOpen((v) => !v)}
+        className="outline-none flex gap-3 items-center shrink-0 min-h-11 touch-manipulation cursor-pointer"
+        style={{ WebkitTapHighlightColor: "transparent" }}
+      >
+        <TriggerIcon width={30} height={20} className="rounded-sm pointer-events-none" />
+        <span className="text-on-surface font-medium min-w-10 pointer-events-none">
+          {isoCodeMap[field.value].value}
+        </span>
+        <Divider className="h-6 pointer-events-none" orientation="vertical" />
+      </button>
       <PopoverContent>
         <div className="flex flex-col w-full gap-2">
           <Input

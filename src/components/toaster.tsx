@@ -2,7 +2,9 @@ import { Toaster as HotToaster, toast, resolveValue } from "react-hot-toast";
 import IconMaterialSymbolsClose from "~icons/material-symbols/close";
 import IconMaterialSymbolsCheckCircleRounded from "~icons/material-symbols/check-circle-rounded";
 import IconMaterialSymbolsErrorRounded from "~icons/material-symbols/error-rounded";
-import { Button, Spinner } from "@tw-material/react";
+import { Spinner } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
+import { t as tr } from "@/i18n";
 import clsx from "clsx";
 
 export function Toaster() {
@@ -32,15 +34,15 @@ export function Toaster() {
             {resolveValue(t.message, t)}
           </div>
           {t.type !== "loading" && (
-            <Button
+            <SafeButton
               isIconOnly
               variant="text"
-              size="sm"
-              className="text-inverse-primary hover:bg-inverse-on-surface/10 min-w-10"
-              onPress={() => toast.dismiss(t.id)}
+              className="!text-inverse-primary hover:!bg-inverse-on-surface/10 !size-10 !min-w-10 !p-0"
+              aria-label={tr("close")}
+              onClick={() => toast.dismiss(t.id)}
             >
               <IconMaterialSymbolsClose className="size-5" />
-            </Button>
+            </SafeButton>
           )}
         </div>
       )}
