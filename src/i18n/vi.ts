@@ -248,6 +248,12 @@ export const vi = {
   // Upload UI
   uploadComplete: "Tải lên hoàn tất",
   uploading: "Đang tải lên…",
+  uploadOk: "Xong",
+  uploadClose: "Đóng",
+  uploadExpand: "Mở rộng",
+  uploadCollapse: "Thu gọn",
+  uploadSummaryDone: "Đã tải lên",
+  uploadFailedCount: "Thất bại",
   uploadFiles: "Tải tệp lên",
   cancelUpload: "Hủy tải lên",
   failed: "Thất bại",

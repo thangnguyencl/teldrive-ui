@@ -3,8 +3,8 @@ import { t } from "@/i18n";
 import { FileUploadStatus, useFileUploadStore } from "@/utils/stores";
 import { ColorsLight } from "@tw-material/file-browser";
 import { FbIcon, useIconData } from "@tw-material/file-browser";
-import { Button } from "@tw-material/react";
 import clsx from "clsx";
+import { SafeButton } from "@/components/safe-button";
 import { memo, useMemo } from "react";
 import IcRoundKeyboardArrowDown from "~icons/ic/round-keyboard-arrow-down";
 import IcRoundKeyboardArrowRight from "~icons/ic/round-keyboard-arrow-right";
@@ -103,23 +103,32 @@ const UploadFileEntry = memo(function UploadFileEntry({
                 {t("failed")}
               </span>
             )}
+            {displayStatus === FileUploadStatus.UPLOADED && (
+              <span className="text-primary text-[10px] font-medium uppercase tracking-wider">
+                {t("uploadComplete")}
+              </span>
+            )}
           </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
           {isFolder && childFiles.length > 0 && (
-            <Button
+            <SafeButton
               isIconOnly
-              className="size-8 min-w-8 p-0 text-on-surface-variant data-[hover=true]:bg-on-surface/5"
+              className="!size-9 !min-w-9 text-on-surface-variant"
               variant="text"
-              onPress={() => toggleFolderCollapsed(id)}
+              aria-label={name}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFolderCollapsed(id);
+              }}
             >
               {collapsed ? (
                 <IcRoundKeyboardArrowRight className="size-5" />
               ) : (
                 <IcRoundKeyboardArrowDown className="size-5" />
               )}
-            </Button>
+            </SafeButton>
           )}
           <CircularProgress
             progress={displayProgress}

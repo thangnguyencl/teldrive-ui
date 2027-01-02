@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Listbox, ListboxItem } from "@tw-material/react";
+import { Listbox, ListboxItem } from "@tw-material/react";
 import clsx from "clsx";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -16,6 +16,7 @@ import { useSettingsStore } from "@/utils/stores/settings";
 import { useSearch } from "@tanstack/react-router";
 import type { UploadProps } from "./types";
 import { t } from "@/i18n";
+import { SafeButton } from "@/components/safe-button";
 import { uploadFile } from "./upload-file";
 import { UploadFileEntry } from "./upload-file-entry";
 
@@ -91,12 +92,34 @@ export const Upload = ({ queryKey }: UploadProps) => {
 
     const totalProgress = totalSize > 0 ? (uploadedSize / totalSize) * 100 : 0;
 
+    const uploadedCount = validTopLevelIds.filter(
+      (id) => fileMap[id]?.status === FileUploadStatus.UPLOADED,
+    ).length;
+    const failedCount = validTopLevelIds.filter(
+      (id) => fileMap[id]?.status === FileUploadStatus.FAILED,
+    ).length;
+    const allFinished =
+      fileIds.length > 0 &&
+      fileIds.every((id) => {
+        const st = fileMap[id]?.status;
+        return (
+          st === FileUploadStatus.UPLOADED ||
+          st === FileUploadStatus.SKIPPED ||
+          st === FileUploadStatus.FAILED ||
+          st === FileUploadStatus.CANCELLED
+        );
+      });
+
     return {
       folders,
       files,
       totalProgress,
       totalSize,
       uploadedSize,
+      uploadedCount,
+      failedCount,
+      allFinished,
+      totalCount: validTopLevelIds.length,
     };
   }, [fileIds, fileMap]);
 
@@ -303,29 +326,24 @@ export const Upload = ({ queryKey }: UploadProps) => {
   }, [currentFile?.id, currentFile?.status]);
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm">
+    <div className="fixed bottom-2 left-2 right-2 sm:left-auto sm:right-4 sm:bottom-4 z-[70] sm:max-w-sm sm:w-96">
       <input
-        className="opacity-0 size-0"
+        className="opacity-0 size-0 absolute"
         ref={fileInputRef}
         type="file"
         multiple
         onChange={handleFileChange}
       />
       <input
-        className="opacity-0 size-0"
+        className="opacity-0 size-0 absolute"
         ref={folderInputRef}
         type="file"
         {...({ webkitdirectory: "" } as any)}
         onChange={handleFolderChange}
       />
       {fileIds.length > 0 && (
-        <div className="relative w-96 shadow-2xl rounded-xl overflow-hidden bg-surface-container-high border border-outline-variant/10">
-          <div
-            className={clsx(
-              "transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)]",
-              collapse ? "translate-y-0" : "translate-y-0",
-            )}
-          >
+        <div className="relative w-full shadow-2xl rounded-2xl overflow-hidden bg-surface-container-high border border-outline-variant/20">
+          <div className="transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)]">
             <div
               className={clsx(
                 "relative overflow-hidden transition-colors duration-300",
@@ -337,29 +355,31 @@ export const Upload = ({ queryKey }: UploadProps) => {
               <div className="h-[3px] w-full bg-primary/10 relative overflow-hidden">
                 <div
                   className="h-full bg-primary transition-all duration-500 ease-[cubic-bezier(0.2,0,0,1)]"
-                  style={{ width: `${uploadSummary.totalProgress}%` }}
+                  style={{ width: `${uploadSummary.allFinished ? 100 : uploadSummary.totalProgress}%` }}
                 />
               </div>
-              <div className="flex items-center px-4 py-2.5 justify-between">
-                <div className="flex flex-1 items-center gap-3">
-                  <span className="text-label-large text-on-surface">
-                    {uploadSummary.totalProgress === 100
-                      ? t("uploadComplete")
+              <div className="flex items-center gap-2 px-3 py-2.5 justify-between">
+                <div className="flex flex-1 min-w-0 flex-col">
+                  <span className="text-label-large text-on-surface truncate">
+                    {uploadSummary.allFinished
+                      ? uploadSummary.failedCount > 0
+                        ? `${t("uploadComplete")} (${uploadSummary.uploadedCount}/${uploadSummary.totalCount}, ${uploadSummary.failedCount} ${t("failed").toLowerCase()})`
+                        : t("uploadComplete")
                       : t("uploading")}
                   </span>
-                  {uploadSummary.totalSize > 0 && (
-                    <span className="text-label-medium text-on-surface-variant">
-                      {filesize(uploadSummary.uploadedSize)} of{" "}
-                      {filesize(uploadSummary.totalSize)}
+                  {uploadSummary.totalSize > 0 && !uploadSummary.allFinished && (
+                    <span className="text-label-small text-on-surface-variant truncate">
+                      {filesize(uploadSummary.uploadedSize)} / {filesize(uploadSummary.totalSize)}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1">
-                  <Button
+                <div className="flex items-center gap-1 shrink-0">
+                  <SafeButton
                     variant="text"
-                    className="text-on-surface-variant size-8 min-w-8 p-0"
+                    className="text-on-surface-variant !size-10 !min-w-10 !p-0"
                     isIconOnly
-                    onPress={actions.toggleCollapse}
+                    aria-label={collapse ? t("uploadExpand") : t("uploadCollapse")}
+                    onClick={actions.toggleCollapse}
                   >
                     <IconParkOutlineDownC
                       className={clsx(
@@ -367,24 +387,53 @@ export const Upload = ({ queryKey }: UploadProps) => {
                         collapse ? "rotate-180" : "rotate-0",
                       )}
                     />
-                  </Button>
-                  <Button
+                  </SafeButton>
+                  <SafeButton
                     variant="text"
-                    className="text-on-surface-variant size-8 min-w-8 p-0"
+                    className={clsx(
+                      "!size-10 !min-w-10 !p-0 hover:bg-error/10",
+                      uploadSummary.allFinished ? "text-on-surface-variant" : "text-error",
+                    )}
                     isIconOnly
-                    onPress={actions.cancelUpload}
+                    aria-label={uploadSummary.allFinished ? t("uploadClose") : t("cancelUpload")}
+                    onClick={() => {
+                      if (uploadSummary.allFinished) {
+                        actions.clearAll();
+                      } else {
+                        actions.cancelUpload();
+                      }
+                    }}
                   >
                     <IconParkOutlineCloseOne className="size-5" />
-                  </Button>
+                  </SafeButton>
                 </div>
               </div>
+              {uploadSummary.allFinished && (
+                <div className="px-3 pb-3 flex flex-col gap-2">
+                  <p className="text-sm text-on-surface-variant">
+                    {t("uploadSummaryDone")}: {uploadSummary.uploadedCount}/{uploadSummary.totalCount}
+                    {uploadSummary.failedCount > 0
+                      ? ` · ${t("uploadFailedCount")}: ${uploadSummary.failedCount}`
+                      : ""}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <SafeButton
+                      variant="filled"
+                      className="flex-1 !min-h-10"
+                      onClick={actions.clearAll}
+                    >
+                      {t("uploadOk")}
+                    </SafeButton>
+                  </div>
+                </div>
+              )}
             </div>
             <div
               className={clsx(
                 "bg-surface-container-low overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)]",
                 collapse
                   ? "opacity-0 scale-95 pointer-events-none h-0"
-                  : "opacity-100 scale-100 pointer-events-auto max-h-96 overflow-y-auto",
+                  : "opacity-100 scale-100 pointer-events-auto max-h-[45vh] sm:max-h-96 overflow-y-auto",
                 "scrollbar-thin scrollbar-thumb-outline-variant scrollbar-track-transparent",
               )}
             >
