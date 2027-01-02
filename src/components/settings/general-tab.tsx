@@ -1,7 +1,7 @@
 import { memo, useCallback } from "react";
 import { scrollbarClasses } from "@/utils/classes";
 import clsx from "clsx";
-import { Button } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 
 import { generalSettingsConfig, categoryConfig } from "@/config/settings";
 import { SettingsField } from "./settings-field";
@@ -36,7 +36,7 @@ export const GeneralTab = memo(() => {
   );
 
   return (
-    <div className={clsx("flex flex-col gap-6 p-4 h-full overflow-y-auto", scrollbarClasses)}>
+    <div className={clsx("flex flex-col gap-6 p-2 sm:p-4 h-full overflow-y-auto", scrollbarClasses)}>
       {categories.map((category) => {
         const fields = generalSettingsConfig.filter((f) => f.category === category);
         if (fields.length === 0) return null;
@@ -47,9 +47,9 @@ export const GeneralTab = memo(() => {
         return (
           <div
             key={category}
-            className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-6"
+            className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-6"
           >
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-3 sm:gap-4">
               <div className="p-3 rounded-2xl bg-secondary-container">
                 <Icon className="size-6 text-on-secondary-container" />
               </div>
@@ -72,14 +72,14 @@ export const GeneralTab = memo(() => {
         );
       })}
       <div className="mt-2 mb-6 flex justify-center">
-        <Button
+        <SafeButton
           variant="filledTonal"
-          className="bg-error-container text-on-error-container data-[hover=true]:bg-error-container/80 px-8 py-6 rounded-2xl font-semibold transition-colors"
-          startContent={<IcBaselineRestore className="size-5" />}
-          onPress={resetSettings}
+          className="!bg-error-container !text-on-error-container hover:!bg-error-container/80 w-full sm:w-auto !px-8 !py-3 !rounded-2xl font-semibold"
+          startContent={<IcBaselineRestore className="size-5 shrink-0" />}
+          onClick={resetSettings}
         >
           {t("resetAllSettings")}
-        </Button>
+        </SafeButton>
       </div>
     </div>
   );

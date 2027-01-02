@@ -1,5 +1,4 @@
 import { memo, type SVGProps } from "react";
-import { Button } from "@tw-material/react";
 import IconBasilGoogleDriveOutline from "~icons/basil/google-drive-outline";
 import IconIcOutlineSdStorage from "~icons/ic/outline-sd-storage";
 import IconMdiRecent from "~icons/mdi/recent";
@@ -8,7 +7,7 @@ import clsx from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useParams } from "@tanstack/react-router";
 
-import { ForwardLink } from "@/components/forward-link";
+import { Link } from "@tanstack/react-router";
 import { t } from "@/i18n";
 
 export const categories = [
@@ -32,27 +31,24 @@ const SidNavItem = memo(({ id, icon: Icon, name }: SidNavItemProps) => {
     id === "storage" ? location.pathname === "/storage" : params.view === id;
 
   return (
-    <li className="flex flex-col gap-1 w-16 items-center">
-      <Button
-        as={ForwardLink}
-        disableRipple
+    <li className="flex flex-col gap-0.5 w-16 shrink-0 items-center">
+      <Link
         to={id === "storage" ? "/storage" : "/$view"}
         params={{ view: id }}
         search={id === "my-drive" ? { path: "/" } : {}}
-        variant="text"
-        isIconOnly
         preload="intent"
+        aria-label={name}
         className={clsx(
-          "h-8 w-full max-w-16 rounded-3xl px-0 mx-auto",
-          "text-on-surface-variant",
-          isActive && "text-on-secondary-container ",
+          "relative flex items-center justify-center h-9 w-full max-w-16 rounded-3xl px-0 mx-auto touch-manipulation cursor-pointer",
+          "text-on-surface-variant active:scale-95 transition-transform",
+          isActive && "text-on-secondary-container",
         )}
       >
         <AnimatePresence>
           {isActive && (
             <motion.div
               layoutId="nav-indicator"
-              className="absolute inset-0 bg-secondary-container rounded-3xl -z-10"
+              className="absolute inset-0 bg-secondary-container rounded-3xl -z-10 pointer-events-none"
               initial={false}
               transition={{
                 type: "spring",
@@ -71,14 +67,14 @@ const SidNavItem = memo(({ id, icon: Icon, name }: SidNavItemProps) => {
             stiffness: 400,
             damping: 17,
           }}
-          className="flex items-center justify-center relative z-10"
+          className="flex items-center justify-center relative z-10 pointer-events-none"
         >
           <Icon className="size-6" />
         </motion.div>
-      </Button>
+      </Link>
       <p
         className={clsx(
-          "text-label-small transition-colors duration-200",
+          "text-[10px] md:text-label-small leading-tight whitespace-nowrap text-center w-full px-0.5 transition-colors duration-200",
           isActive ? "text-on-surface font-medium" : "text-on-surface-variant",
         )}
       >
@@ -92,12 +88,12 @@ export const SideNav = memo(() => {
   return (
     <aside
       className={clsx(
-        "w-full md:w-20 md:pt-20 pt-0 h-16 md:h-full transition-colors duration-300",
+        "w-full md:w-20 md:pt-20 pt-0 h-[60px] md:h-full shrink-0 border-t md:border-t-0 border-outline-variant/30 md:border-transparent transition-colors duration-300",
       )}
     >
       <ul
-        className="size-full flex flex-row justify-evenly md:justify-normal md:flex-col
-        items-center list-none gap-4 overflow-hidden py-2 md:py-0"
+        className="size-full flex flex-row justify-around md:justify-normal md:flex-col
+        items-center list-none gap-1 sm:gap-2 md:gap-4 overflow-visible md:overflow-hidden py-1.5 md:py-0 px-1"
       >
         {categories.map((item) => (
           <SidNavItem key={item.id} {...item} />

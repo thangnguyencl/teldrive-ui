@@ -15,7 +15,7 @@ export const AuthLayout = memo(() => {
         <Header auth />
         <main
           className={clsx(
-            "max-w-screen-2xl w-full mx-auto flex-1 overflow-y-auto overflow-x-hidden p-4 pb-2",
+            "max-w-screen-2xl w-full mx-auto flex-1 overflow-y-auto overflow-x-hidden p-2 sm:p-4 pb-2",
             scrollbarClasses,
           )}
         >

@@ -7,11 +7,14 @@ import clsx from "clsx";
 
 export function Toaster() {
   return (
-    <HotToaster position="bottom-right">
+    <HotToaster
+      position="bottom-center"
+      containerClassName="!bottom-20 sm:!bottom-4 !z-[9999] !pointer-events-none"
+    >
       {(t) => (
         <div
           className={clsx(
-            "flex items-center gap-3 pl-4 pr-2 py-2 min-h-[48px] rounded-lg shadow-lg transition-all duration-300 ease-in-out",
+            "flex items-center gap-3 pl-4 pr-2 py-2 min-h-[48px] rounded-lg shadow-lg transition-all duration-300 ease-in-out max-w-[calc(100vw-2rem)] pointer-events-auto",
             "bg-inverse-surface text-inverse-on-surface",
             t.visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-2 scale-95",
           )}
@@ -25,7 +28,7 @@ export function Toaster() {
             )}
             {t.type === "loading" && <Spinner size="sm" />}
           </div>
-          <div className="text-sm font-medium flex-grow pr-2 min-w-[200px]">
+          <div className="text-sm font-medium flex-grow pr-2 min-w-0 break-words">
             {resolveValue(t.message, t)}
           </div>
           {t.type !== "loading" && (

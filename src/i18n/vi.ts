@@ -155,6 +155,8 @@ export const vi = {
   actionCannotUndo: "Hành động này không thể hoàn tác.",
   cancel: "Hủy",
   reauthTitle: "Kết nối lại Telegram (OTP)",
+  delete: "Xóa",
+  sync: "Đồng bộ",
   reauthDesc: "Xác thực lại bằng mã OTP Telegram để làm mới phiên Telegram cho tài khoản này (dùng khi chuyển VPS hoặc phiên Telegram hết hạn). Mật khẩu đăng nhập và dữ liệu tệp không thay đổi.",
   reauthButton: "Đăng nhập lại Telegram (OTP)",
   reauthConnectButton: "Kết nối lại Telegram (OTP)",

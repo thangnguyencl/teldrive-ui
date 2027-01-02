@@ -1,6 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
-  Button,
   Input,
   Modal,
   ModalBody,
@@ -12,6 +11,7 @@ import {
 import toast from "react-hot-toast";
 
 import { t, translateServerMessage } from "@/i18n";
+import { SafeButton } from "@/components/safe-button";
 
 type ReauthAttempt = {
   id: string;
@@ -236,15 +236,30 @@ export const TelegramReauthModal = memo(
     }, [attemptId, password2fa]);
 
     return (
-      <Modal isOpen={open} onOpenChange={onOpenChange} size="md" backdrop="blur">
+      <Modal
+        isOpen={open}
+        onOpenChange={onOpenChange}
+        size="md"
+        backdrop="blur"
+        placement="center"
+        scrollBehavior="inside"
+        classNames={{
+          wrapper: "p-2 sm:p-4",
+          base: "bg-surface w-full max-w-[calc(100vw-1rem)] sm:max-w-lg max-h-[90dvh]",
+          body: "overflow-y-auto",
+        }}
+      >
         <ModalContent>
-          <ModalHeader className="flex flex-col gap-1">{t("reauthTitle")}</ModalHeader>
+          <ModalHeader className="flex flex-col gap-1 pr-10">{t("reauthTitle")}</ModalHeader>
           <ModalBody>
-            <p className="text-sm text-on-surface-variant">{t("reauthDesc")}</p>
+            <p className="text-sm text-on-surface-variant break-words">{t("reauthDesc")}</p>
             {step === 1 && (
               <Input
                 label={t("phoneNumber")}
                 placeholder="+84901234567"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={phone}
                 onValueChange={setPhone}
                 isDisabled={loading}
@@ -253,6 +268,9 @@ export const TelegramReauthModal = memo(
             {step === 2 && (
               <Input
                 label={t("otpCode")}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                enterKeyHint="done"
                 value={otp}
                 onValueChange={setOtp}
                 isDisabled={loading}
@@ -277,23 +295,23 @@ export const TelegramReauthModal = memo(
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="text" onPress={() => onOpenChange(false)}>
+            <SafeButton variant="text" className="w-full sm:w-auto" onClick={() => onOpenChange(false)}>
               {t("cancel")}
-            </Button>
+            </SafeButton>
             {step === 1 && (
-              <Button variant="filledTonal" isLoading={loading} onPress={sendCode}>
+              <SafeButton variant="filledTonal" className="w-full sm:w-auto" isLoading={loading} onClick={sendCode}>
                 {t("reauthSendCode")}
-              </Button>
+              </SafeButton>
             )}
             {step === 2 && (
-              <Button variant="filledTonal" isLoading={loading} onPress={verifyOtp}>
+              <SafeButton variant="filledTonal" className="w-full sm:w-auto" isLoading={loading} onClick={verifyOtp}>
                 {t("reauthVerifyOtp")}
-              </Button>
+              </SafeButton>
             )}
             {step === 3 && (
-              <Button variant="filledTonal" isLoading={loading} onPress={verifyPassword}>
+              <SafeButton variant="filledTonal" className="w-full sm:w-auto" isLoading={loading} onClick={verifyPassword}>
                 {t("reauthVerifyPassword")}
-              </Button>
+              </SafeButton>
             )}
           </ModalFooter>
         </ModalContent>

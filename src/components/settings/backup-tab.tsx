@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef, useState } from "react";
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch } from "@tw-material/react";
+import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Switch } from "@tw-material/react";
 import toast from "react-hot-toast";
 import IcBaselineBackup from "~icons/ic/baseline-backup";
 import IcBaselineRestore from "~icons/ic/baseline-restore";
@@ -8,6 +8,7 @@ import IcBaselineUpload from "~icons/ic/baseline-upload";
 import clsx from "clsx";
 
 import { $api } from "@/utils/api";
+import { SafeButton } from "@/components/safe-button";
 import { TelegramReauthModal } from "@/components/modals/telegram-reauth";
 import { t } from "@/i18n";
 import type { components } from "@/lib/api";
@@ -176,11 +177,11 @@ const BackupTab = memo(() => {
   const missingSession = preview && !preview.has_telegram_session;
 
   return (
-    <div className={clsx("flex flex-col gap-6 p-4 h-full overflow-y-auto", scrollbarClasses)}>
+    <div className={clsx("flex flex-col gap-6 p-2 sm:p-4 h-full overflow-y-auto", scrollbarClasses)}>
       {/* Export */}
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-4">
-        <div className="flex items-start gap-4">
-          <div className="p-3 rounded-2xl bg-secondary-container">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-4">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="p-3 rounded-2xl bg-secondary-container shrink-0">
             <IcBaselineBackup className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
@@ -190,32 +191,50 @@ const BackupTab = memo(() => {
         </div>
         <p className="text-xs text-on-surface-variant">{t("backupExportNote")}</p>
         <p className="text-xs text-on-surface-variant">{t("backupMetadataOnlyNote")}</p>
-        <div className="flex items-center gap-3">
-          <Switch
-            size="sm"
-            isSelected={includeDbDump}
-            onChange={(e) => setIncludeDbDump(e.target.checked)}
-          />
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-on-surface">{t("backupIncludeDbDump")}</p>
-            <p className="text-xs text-on-surface-variant">{t("backupIncludeDbDumpDesc")}</p>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={includeDbDump}
+          onClick={() => setIncludeDbDump((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setIncludeDbDump((v) => !v);
+            }
+          }}
+          className="flex items-start justify-between gap-3 w-full cursor-pointer select-none touch-manipulation rounded-2xl -m-1 p-1 active:bg-on-surface/5"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-on-surface break-words">{t("backupIncludeDbDump")}</p>
+            <p className="text-xs text-on-surface-variant break-words mt-0.5">{t("backupIncludeDbDumpDesc")}</p>
           </div>
+          <span
+            className="flex items-center justify-center min-w-12 min-h-12 -my-2 -mr-2 shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Switch
+              size="sm"
+              aria-label={t("backupIncludeDbDump")}
+              isSelected={includeDbDump}
+              onValueChange={setIncludeDbDump}
+            />
+          </span>
         </div>
-        <Button
+        <SafeButton
           variant="filledTonal"
-          className="self-start"
+          className="w-full sm:w-auto sm:self-start min-h-11 touch-manipulation cursor-pointer"
           isLoading={isExporting || exportBundle.isPending}
-          startContent={<IcBaselineDownload className="size-5" />}
-          onPress={onExport}
+          startContent={<IcBaselineDownload className="size-5 shrink-0" />}
+          onClick={onExport}
         >
           {isExporting ? t("backupExporting") : t("backupExportButton")}
-        </Button>
+        </SafeButton>
       </div>
 
       {/* Import */}
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-4">
-        <div className="flex items-start gap-4">
-          <div className="p-3 rounded-2xl bg-secondary-container">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-4">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="p-3 rounded-2xl bg-secondary-container shrink-0">
             <IcBaselineRestore className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
@@ -231,15 +250,15 @@ const BackupTab = memo(() => {
           className="hidden"
           onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
         />
-        <Button
+        <SafeButton
           variant="filledTonal"
-          className="self-start"
-          startContent={<IcBaselineUpload className="size-5" />}
-          isDisabled={isPreLoading || isImporting}
-          onPress={() => fileInputRef.current?.click()}
+          className="w-full sm:w-auto sm:self-start min-h-11 touch-manipulation cursor-pointer"
+          startContent={<IcBaselineUpload className="size-5 shrink-0" />}
+          disabled={isPreLoading || isImporting}
+          onClick={() => fileInputRef.current?.click()}
         >
           {selectedFile ? t("backupChangeFile") : t("backupChooseFile")}
-        </Button>
+        </SafeButton>
 
         {selectedFile && (
           <p className="text-sm text-on-surface">
@@ -265,7 +284,7 @@ const BackupTab = memo(() => {
               {preview.message && <p className="break-words">{preview.message}</p>}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
               <Stat label={t("backupStatFolders")} value={String(preview.folder_count)} />
               <Stat label={t("backupStatFiles")} value={String(preview.file_count)} />
               <Stat label={t("backupStatSize")} value={formatBytes(preview.total_size)} />
@@ -329,13 +348,31 @@ const BackupTab = memo(() => {
                   {t("backupBundleHasDbDumpDesc")}
                   {preview.db_dump_size_bytes ? ` (${formatBytes(preview.db_dump_size_bytes)})` : ""}
                 </p>
-                <div className="flex items-center gap-3 mt-3">
-                  <Switch
-                    size="sm"
-                    isSelected={restoreDbDump}
-                    onChange={(e) => setRestoreDbDump(e.target.checked)}
-                  />
-                  <span className="text-sm">{t("backupRestoreDbDump")}</span>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={restoreDbDump}
+                  onClick={() => setRestoreDbDump((v) => !v)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setRestoreDbDump((v) => !v);
+                    }
+                  }}
+                  className="flex items-start justify-between gap-3 mt-3 w-full cursor-pointer select-none touch-manipulation rounded-xl -m-1 p-1 active:bg-on-surface/5"
+                >
+                  <span className="text-sm flex-1 min-w-0 break-words">{t("backupRestoreDbDump")}</span>
+                  <span
+                    className="flex items-center justify-center min-w-12 min-h-12 -my-2 -mr-1 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Switch
+                      size="sm"
+                      aria-label={t("backupRestoreDbDump")}
+                      isSelected={restoreDbDump}
+                      onValueChange={setRestoreDbDump}
+                    />
+                  </span>
                 </div>
               </div>
             )}
@@ -348,23 +385,24 @@ const BackupTab = memo(() => {
               </ul>
             )}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+              <SafeButton
                 variant="filled"
-                className="self-start"
-                isDisabled={incompatible || isImporting || isPreLoading}
+                className="w-full sm:w-auto min-h-11 touch-manipulation cursor-pointer"
+                disabled={incompatible || isImporting || isPreLoading}
                 isLoading={isImporting}
-                onPress={() => setConfirmOpen(true)}
+                onClick={() => setConfirmOpen(true)}
               >
                 {isImporting ? t("backupImporting") : t("backupImportButton")}
-              </Button>
-              <Button
+              </SafeButton>
+              <SafeButton
                 variant="filledTonal"
-                startContent={<IcBaselineRestore className="size-5" />}
-                onPress={() => setReauthOpen(true)}
+                className="w-full sm:w-auto min-h-11 touch-manipulation cursor-pointer"
+                startContent={<IcBaselineRestore className="size-5 shrink-0" />}
+                onClick={() => setReauthOpen(true)}
               >
                 {t("reauthConnectButton")}
-              </Button>
+              </SafeButton>
             </div>
             {incompatible && (
               <p className="text-xs text-error">{t("backupIncompatibleHint")}</p>
@@ -405,14 +443,14 @@ const BackupTab = memo(() => {
                 ))}
               </ul>
             )}
-            <Button
+            <SafeButton
               variant="filledTonal"
-              className="self-start mt-1"
-              startContent={<IcBaselineRestore className="size-5" />}
-              onPress={() => setReauthOpen(true)}
+              className="w-full sm:w-auto sm:self-start mt-1 min-h-11 touch-manipulation cursor-pointer"
+              startContent={<IcBaselineRestore className="size-5 shrink-0" />}
+              onClick={() => setReauthOpen(true)}
             >
               {t("reauthConnectButton")}
-            </Button>
+            </SafeButton>
           </div>
         )}
       </div>
@@ -422,20 +460,20 @@ const BackupTab = memo(() => {
         size="md"
         placement="center"
         onClose={() => setConfirmOpen(false)}
-        classNames={{ wrapper: "overflow-hidden", base: "bg-surface w-full shadow-none" }}
+        classNames={{ wrapper: "p-2 sm:p-4", base: "bg-surface w-full max-w-[calc(100vw-1rem)] shadow-none" }}
       >
         <ModalContent>
-          <ModalHeader className="flex flex-col gap-1">{t("backupConfirmTitle")}</ModalHeader>
+          <ModalHeader className="flex flex-col gap-1 pr-10">{t("backupConfirmTitle")}</ModalHeader>
           <ModalBody>
             <p className="text-sm text-on-surface">{t("backupConfirmDesc")}</p>
           </ModalBody>
           <ModalFooter>
-            <Button variant="text" className="font-normal" onPress={() => setConfirmOpen(false)}>
+            <SafeButton variant="text" className="font-normal" onClick={() => setConfirmOpen(false)}>
               {t("cancel")}
-            </Button>
-            <Button variant="filledTonal" className="font-normal" onPress={onImport}>
+            </SafeButton>
+            <SafeButton variant="filledTonal" className="font-normal" onClick={onImport}>
               {t("backupConfirmYes")}
-            </Button>
+            </SafeButton>
           </ModalFooter>
         </ModalContent>
       </Modal>

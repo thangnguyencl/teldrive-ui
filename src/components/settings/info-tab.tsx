@@ -11,16 +11,16 @@ export const InfoTab = memo(() => {
   const uiVersion = import.meta.env.UI_VERSION || "development";
 
   return (
-    <div className={clsx("flex flex-col gap-6 p-4 h-full overflow-y-auto", scrollbarClasses)}>
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50">
-        <div className="flex items-start gap-4">
+    <div className={clsx("flex flex-col gap-6 p-2 sm:p-4 h-full overflow-y-auto", scrollbarClasses)}>
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="p-3 rounded-2xl bg-secondary-container">
             <IcRoundDesktopWindows className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-xl font-semibold mb-1">{t("uiInformation")}</h3>
             <div className="mt-4 space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-outline-variant/30 last:border-0">
+              <div className="flex justify-between items-center gap-3 py-2 border-b border-outline-variant/30 last:border-0">
                 <span className="text-sm font-medium text-on-surface-variant">{t("version")}</span>
                 {uiVersion === "development" ? (
                   <span className="text-base font-semibold">{t("development")}</span>
@@ -40,8 +40,8 @@ export const InfoTab = memo(() => {
         </div>
       </div>
 
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50">
-        <div className="flex items-start gap-4">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="p-3 rounded-2xl bg-secondary-container">
             <IcRoundDns className="size-6 text-on-secondary-container" />
           </div>
@@ -52,7 +52,7 @@ export const InfoTab = memo(() => {
                 {Object.entries(version).map(([key, val]) => (
                   <div
                     key={key}
-                    className="flex justify-between items-center py-2 border-b border-outline-variant/30 last:border-0"
+                    className="flex justify-between items-center gap-3 py-2 border-b border-outline-variant/30 last:border-0"
                   >
                     <span className="text-sm font-medium text-on-surface-variant capitalize">
                       {key}

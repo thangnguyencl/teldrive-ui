@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { type NavigateOptions, useRouter, useRouterState } from "@tanstack/react-router";
 import {
-  Button,
   Checkbox,
   CheckboxGroup,
   Input,
@@ -25,6 +24,7 @@ import { useLocalStorage } from "usehooks-ts";
 
 import { scrollbarClasses } from "@/utils/classes";
 import { t } from "@/i18n";
+import { SafeButton } from "@/components/safe-button";
 
 import { FilterChip } from "./filter-chip";
 import type { FileListParams } from "@/types";
@@ -201,18 +201,15 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
                     }}
                   >
                     <span className="text-sm">{s}</span>
-                    <Button
+                    <SafeButton
                       isIconOnly
                       variant="text"
-                      size="sm"
-                      className="size-5 min-w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onPress={(e) => {
-                        (e as any).stopPropagation?.();
-                        removeRecentSearch(s);
-                      }}
+                      className="size-8 min-w-8 !p-0 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                      aria-label={t("delete")}
+                      onClick={() => removeRecentSearch(s)}
                     >
-                      <IconMaterialSymbolsClose className="size-3" />
-                    </Button>
+                      <IconMaterialSymbolsClose className="size-4" />
+                    </SafeButton>
                   </div>
                 ))}
               </div>
@@ -462,24 +459,22 @@ export const SearchMenu = memo(({ isOpen, setIsOpen, triggerRef }: SearchMenuPro
         </form>
 
         <div className="flex gap-3 justify-end items-center p-4 border-t border-outline-variant/30 bg-surface-container-highest rounded-b-2xl">
-          <Button
-            onPress={() => reset(defaultFilters)}
-            size="md"
+          <SafeButton
+            onClick={() => reset(defaultFilters)}
             variant="text"
             className="text-on-surface-variant hover:text-on-surface"
           >
             Clear all
-          </Button>
-          <Button
+          </SafeButton>
+          <SafeButton
             form="filter-form"
-            size="md"
             type="submit"
             isLoading={isSearching}
             variant="filled"
             className="px-8 shadow-md"
           >
             {t("search")}
-          </Button>
+          </SafeButton>
         </div>
       </div>
     </Popover>

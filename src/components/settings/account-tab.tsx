@@ -2,7 +2,6 @@ import { memo, useCallback, useState } from "react";
 import type { UserSession } from "@/types";
 import { useQueryClient, useSuspenseQueries } from "@tanstack/react-query";
 import {
-  Button,
   Textarea,
   RadioGroup,
   Radio,
@@ -24,6 +23,7 @@ import { copyDataToClipboard } from "@/utils/common";
 import { scrollbarClasses } from "@/utils/classes";
 import { $api } from "@/utils/api";
 import { t } from "@/i18n";
+import { SafeButton } from "@/components/safe-button";
 
 import type { components } from "@/lib/api";
 import { NetworkError } from "@/utils/fetch-throw";
@@ -82,17 +82,17 @@ const Session = memo(
             )}
           </div>
           {(!current || !valid) && (
-            <Button
+            <SafeButton
               isIconOnly
               variant="text"
-              size="sm"
-              className="opacity-0 group-hover:opacity-100 transition-opacity data-[hover=true]:text-error"
-              onPress={() =>
+              aria-label={t("delete")}
+              className="text-on-surface-variant sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:text-error hover:bg-error/10"
+              onClick={() =>
                 deleteSession.mutateAsync({ params: { path: { id: hash } } })
               }
             >
               <DeleteIcon className="size-5" />
-            </Button>
+            </SafeButton>
           )}
         </div>
 
@@ -159,19 +159,18 @@ const ChannelCreateDialog = ({ handleClose }: { handleClose: () => void }) => {
         />
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("close")}
-        </Button>
-        <Button
+        </SafeButton>
+        <SafeButton
           type="submit"
           form="add-channel"
-          className="font-normal"
           variant="filledTonal"
-          isDisabled={createChannel.isPending || !channel}
+          disabled={createChannel.isPending || !channel}
           isLoading={createChannel.isPending}
         >
           {createChannel.isPending ? t("creating") : t("create")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -196,16 +195,16 @@ const BotRemoveDialog = ({
         </p>
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("cancel")}
-        </Button>
-        <Button
+        </SafeButton>
+        <SafeButton
           variant="filledTonal"
-          className="font-normal bg-error-container text-on-error-container data-[hover=true]:bg-error-container/80 transition-colors"
-          onPress={onRemove}
+          className="!bg-error-container !text-on-error-container hover:!bg-error-container/80"
+          onClick={onRemove}
         >
           {t("removeAll")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -247,19 +246,16 @@ const ChannelDeleteDialog = ({
         </p>
       </ModalBody>
       <ModalFooter>
-        <Button className="font-normal" variant="text" onPress={handleClose}>
+        <SafeButton variant="text" onClick={handleClose}>
           {t("no")}
-        </Button>
-        <Button
+        </SafeButton>
+        <SafeButton
           variant="filledTonal"
-          classNames={{
-            base: "font-normal",
-          }}
           isLoading={deleteChannel.isPending}
-          onPress={onDelete}
+          onClick={onDelete}
         >
           {t("yes")}
-        </Button>
+        </SafeButton>
       </ModalFooter>
     </>
   );
@@ -285,8 +281,8 @@ const BotOperationModal = memo(
         isOpen={open}
         size="md"
         classNames={{
-          wrapper: "overflow-hidden",
-          base: "bg-surface w-full shadow-none",
+          wrapper: "p-2 sm:p-4",
+          base: "bg-surface w-full max-w-[calc(100vw-1rem)] shadow-none",
         }}
         placement="center"
         onClose={handleClose}
@@ -322,8 +318,8 @@ const ChannelOperationModal = memo(
         isOpen={open}
         size="md"
         classNames={{
-          wrapper: "overflow-hidden",
-          base: "bg-surface w-full shadow-none",
+          wrapper: "p-2 sm:p-4",
+          base: "bg-surface w-full max-w-[calc(100vw-1rem)] shadow-none",
         }}
         placement="center"
         onClose={handleClose}
@@ -463,12 +459,12 @@ export const AccountTab = memo(() => {
   return (
     <div
       className={clsx(
-        "flex flex-col gap-6 p-4 w-full h-full overflow-y-auto",
+        "flex flex-col gap-6 p-2 sm:p-4 w-full h-full overflow-y-auto",
         scrollbarClasses,
       )}
     >
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50">
-        <div className="flex items-start gap-4">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="p-3 rounded-2xl bg-secondary-container">
             <MaterialSymbolsSmartToy className="size-6 text-on-secondary-container" />
           </div>
@@ -504,18 +500,18 @@ export const AccountTab = memo(() => {
                 />
               )}
             />
-            <Button
+            <SafeButton
               isLoading={botAddition.isPending}
               type="submit"
               variant="filled"
-              className="self-start px-6"
+              className="w-full sm:w-auto sm:self-start px-6"
             >
               {t("addBots")}
-            </Button>
+            </SafeButton>
           </form>
 
           <div className="mt-8 pt-6 border-t border-outline-variant/30">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <div>
                 <p className="text-sm font-medium text-on-surface-variant">
                   {t("activeBots")}
@@ -529,80 +525,77 @@ export const AccountTab = memo(() => {
                 handleClose={() => setBotOpen(false)}
                 onRemove={handleRemoveBots}
               />
-              <div className="flex flex-col sm:flex-row gap-2">
-                <Button
-                  startContent={<IcRoundContentCopy className="size-4" />}
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <SafeButton
+                  startContent={<IcRoundContentCopy className="size-4 shrink-0" />}
                   variant="filledTonal"
-                  className="text-sm font-medium"
-                  onPress={copyTokens}
-                  isDisabled={userConfig?.bots.length === 0}
+                  className="text-sm w-full sm:w-auto"
+                  onClick={copyTokens}
+                  disabled={userConfig?.bots.length === 0}
                 >
                   {t("copyAll")}
-                </Button>
-                <Button
+                </SafeButton>
+                <SafeButton
                   startContent={
-                    <IcRoundRemoveCircleOutline className="size-4" />
+                    <IcRoundRemoveCircleOutline className="size-4 shrink-0" />
                   }
                   variant="filledTonal"
-                  className="text-sm font-medium bg-error-container text-on-error-container data-[hover=true]:bg-error-container/80 transition-colors"
-                  onPress={() => setBotOpen(true)}
-                  isDisabled={userConfig?.bots.length === 0}
+                  className="text-sm w-full sm:w-auto !bg-error-container !text-on-error-container hover:!bg-error-container/80"
+                  onClick={() => setBotOpen(true)}
+                  disabled={userConfig?.bots.length === 0}
                 >
                   {t("removeAll")}
-                </Button>
+                </SafeButton>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-6">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
-          <div className="flex gap-4 items-start">
-            <div className="p-3 rounded-2xl bg-secondary-container text-on-secondary-container">
+          <div className="flex gap-4 items-start min-w-0 flex-1">
+            <div className="p-3 rounded-2xl bg-secondary-container text-on-secondary-container shrink-0">
               <MaterialSymbolsTv className="size-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-xl font-semibold mb-1">{t("channels")}</h3>
-              <p className="text-sm text-on-surface-variant">
+              <h3 className="text-xl font-semibold mb-1 break-words">{t("channels")}</h3>
+              <p className="text-sm text-on-surface-variant break-words">
                 {t("channelsDesc")}
               </p>
             </div>
           </div>
-          <ChannelOperationModal
-            open={channelOpen}
-            handleClose={() => setChannelOpen(false)}
-            operation={channelOperation}
-            channelId={channelID}
-          />
-          <div className="flex gap-2">
-            <Button
+          <div className="flex gap-2 self-end sm:self-auto shrink-0 relative z-10">
+            <SafeButton
               isIconOnly
               variant="text"
               className="text-on-surface-variant"
-              onPress={() => {
+              aria-label={t("channels")}
+              onClick={() => {
                 setChannelOperation("add");
                 setChannelOpen(true);
               }}
             >
               <AddIcon className="size-6" />
-            </Button>
-            <Button
+            </SafeButton>
+            <SafeButton
               isIconOnly
               variant="text"
               className="text-on-surface-variant"
+              aria-label={t("sync")}
               isLoading={syncChannels.isPending}
-              onPress={() => syncChannels.mutate({})}
+              onClick={() => syncChannels.mutate({})}
             >
-              <SyncIcon
-                className={clsx(
-                  "size-6",
-                  syncChannels.isPending && "animate-spin",
-                )}
-              />
-            </Button>
+              <SyncIcon className="size-6" />
+            </SafeButton>
           </div>
         </div>
+        <ChannelOperationModal
+          open={channelOpen}
+          handleClose={() => setChannelOpen(false)}
+          operation={channelOperation}
+          channelId={channelID}
+        />
 
         <div>
           {channelData && channelData.length > 0 ? (
@@ -615,31 +608,33 @@ export const AccountTab = memo(() => {
               {channelData.map((channel) => (
                 <div
                   key={channel.channelId}
-                  className="flex justify-between items-center p-4 rounded-2xl bg-surface-container hover:bg-surface-container-high transition-colors border border-transparent hover:border-outline-variant/30"
+                  className="flex justify-between items-center gap-2 p-2 sm:p-4 rounded-2xl bg-surface-container hover:bg-surface-container-high transition-colors border border-transparent hover:border-outline-variant/30 active:bg-surface-container-highest"
                 >
-                  <div className="flex-1 flex flex-col">
+                  <div className="flex-1 min-w-0 flex items-start gap-1 pl-2">
                     <Radio
                       value={channel.channelId!.toString()}
-                      classNames={{ label: "text-base font-semibold" }}
+                      classNames={{
+                        wrapper: "min-h-11 items-center m-0",
+                        label: "text-base font-semibold break-words",
+                      }}
                     >
                       {channel.channelName}
                     </Radio>
-                    <p className="text-sm text-on-surface-variant ml-8 mt-0.5 font-mono">
-                      ID: {channel.channelId}
-                    </p>
                   </div>
-                  <Button
+                  <SafeButton
                     isIconOnly
                     variant="text"
-                    className="text-on-surface-variant data-[hover=true]:text-error transition-colors"
-                    onPress={() => {
+                    aria-label={t("delete")}
+                    className="text-on-surface-variant hover:text-error hover:bg-error/10 shrink-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setChannelOperation("delete");
                       setChannelID(channel.channelId!);
                       setChannelOpen(true);
                     }}
                   >
                     <DeleteIcon className="size-5" />
-                  </Button>
+                  </SafeButton>
                 </div>
               ))}
             </RadioGroup>
@@ -653,28 +648,31 @@ export const AccountTab = memo(() => {
         </div>
       </div>
 
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50">
-        <div className="flex items-start gap-4 mb-6">
-          <div className="p-3 rounded-2xl bg-secondary-container text-on-secondary-container">
-            <IcRoundSecurity className="size-6" />
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-6">
+          <div className="flex items-start gap-4 min-w-0 flex-1">
+            <div className="p-3 rounded-2xl bg-secondary-container text-on-secondary-container shrink-0">
+              <IcRoundSecurity className="size-6" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-xl font-semibold mb-1 break-words">{t("activeSessions")}</h3>
+              <p className="text-sm text-on-surface-variant break-words">
+                {t("activeSessionsDesc")}
+              </p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-semibold mb-1">{t("activeSessions")}</h3>
-            <p className="text-sm text-on-surface-variant">
-              {t("activeSessionsDesc")}
-            </p>
-          </div>
-          <Button
+          <SafeButton
             variant="filledTonal"
-            startContent={<MaterialSymbolsLink className="size-5" />}
-            onPress={() => setReauthOpen(true)}
+            className="w-full sm:w-auto shrink-0 relative z-10"
+            startContent={<MaterialSymbolsLink className="size-5 shrink-0" />}
+            onClick={() => setReauthOpen(true)}
           >
             {t("reauthButton")}
-          </Button>
+          </SafeButton>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
           {sessions?.map((session) => (
-            <Session key={session.hash} {...session} />
+            <Session key={session.hash ?? session.sessionId} {...(session as UserSession & { sessionId?: string })} />
           ))}
         </div>
       </div>

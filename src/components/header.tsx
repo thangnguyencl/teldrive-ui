@@ -1,7 +1,8 @@
 import { type ChangeEvent, memo, useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, Input } from "@tw-material/react";
+import { Input } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import IconBiSearch from "~icons/bi/search";
 import MdiFilterOutline from "~icons/mdi/filter-outline";
 import PhTelegramLogoFill from "~icons/ph/telegram-logo-fill";
@@ -81,16 +82,16 @@ const SearchBar = memo(({ className }: SearchBarProps) => {
         aria-label={t("searchAria")}
         value={query}
         endContent={
-          <Button
+          <SafeButton
             isIconOnly
             variant="text"
-            size="md"
             ref={triggerRef}
-            className="size-8 min-w-8 text-current"
-            onPress={() => setIsOpen((val) => !val)}
+            className="size-11 min-w-11 text-current !p-0"
+            aria-label={t("searchAria")}
+            onClick={() => setIsOpen((val) => !val)}
           >
-            <MdiFilterOutline />
-          </Button>
+            <MdiFilterOutline className="size-5" />
+          </SafeButton>
         }
         onChange={updateQuery}
         classNames={{

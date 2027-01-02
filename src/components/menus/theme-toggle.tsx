@@ -1,10 +1,10 @@
 import {
-  Button,
   Dropdown,
   DropdownItem,
   DropdownMenu,
   DropdownTrigger,
 } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import IconPhSun from "~icons/ph/sun";
 import IconRiMoonClearLine from "~icons/ri/moon-clear-line";
 import IconIcOutlineSettingsBrightness from "~icons/ic/outline-settings-brightness";
@@ -23,18 +23,18 @@ export function ThemeToggle() {
       }}
     >
       <DropdownTrigger>
-        <Button
-          className="text-inherit hover:bg-on-surface/5"
+        <SafeButton
+          className="text-inherit hover:bg-on-surface/5 relative"
           variant="text"
           isIconOnly
+          aria-label={t("toggleTheme")}
         >
           <IconPhSun className="pointer-events-none size-6 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <IconRiMoonClearLine
             className="pointer-events-none absolute size-6 rotate-90 scale-0 transition-all
             dark:rotate-0 dark:scale-100"
           />
-          <span className="sr-only">{t("toggleTheme")}</span>
-        </Button>
+        </SafeButton>
       </DropdownTrigger>
       <DropdownMenu
         aria-label={t("themeMenu")}

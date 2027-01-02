@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
-import { Button, Radio, RadioGroup } from "@tw-material/react";
+import { Radio, RadioGroup } from "@tw-material/react";
+import { SafeButton } from "@/components/safe-button";
 import clsx from "clsx";
 import debounce from "lodash.debounce";
 
@@ -76,9 +77,9 @@ export const AppearanceTab = memo(() => {
   }, [setColorScheme]);
 
   return (
-    <div className={clsx("flex flex-col gap-6 p-4 h-full overflow-y-auto", scrollbarClasses)}>
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-6">
-        <div className="flex items-start gap-4">
+    <div className={clsx("flex flex-col gap-6 p-2 sm:p-4 h-full overflow-y-auto", scrollbarClasses)}>
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-6">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="p-3 rounded-2xl bg-secondary-container">
             <IcOutlineSettingsBrightness className="size-6 text-on-secondary-container" />
           </div>
@@ -95,7 +96,7 @@ export const AppearanceTab = memo(() => {
         >
           <div
             className={clsx(
-              "flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-colors border-2",
+              "flex items-center gap-4 p-4 min-h-14 rounded-2xl cursor-pointer touch-manipulation transition-colors border-2 active:scale-[0.99]",
               theme === "light"
                 ? "bg-secondary-container border-secondary text-on-secondary-container"
                 : "bg-surface-container border-transparent hover:bg-surface-container-high",
@@ -109,7 +110,7 @@ export const AppearanceTab = memo(() => {
 
           <div
             className={clsx(
-              "flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-colors border-2",
+              "flex items-center gap-4 p-4 min-h-14 rounded-2xl cursor-pointer touch-manipulation transition-colors border-2 active:scale-[0.99]",
               theme === "dark"
                 ? "bg-secondary-container border-secondary text-on-secondary-container"
                 : "bg-surface-container border-transparent hover:bg-surface-container-high",
@@ -123,7 +124,7 @@ export const AppearanceTab = memo(() => {
 
           <div
             className={clsx(
-              "flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-colors border-2",
+              "flex items-center gap-4 p-4 min-h-14 rounded-2xl cursor-pointer touch-manipulation transition-colors border-2 active:scale-[0.99]",
               theme === "system"
                 ? "bg-secondary-container border-secondary text-on-secondary-container"
                 : "bg-surface-container border-transparent hover:bg-surface-container-high",
@@ -137,23 +138,22 @@ export const AppearanceTab = memo(() => {
         </RadioGroup>
       </div>
 
-      <div className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/50 flex flex-col gap-6">
-        <div className="flex items-start gap-4">
+      <div className="bg-surface-container-low rounded-3xl p-4 sm:p-6 border border-outline-variant/50 flex flex-col gap-6">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="p-3 rounded-2xl bg-secondary-container">
             <IcOutlinePalette className="size-6 text-on-secondary-container" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xl font-semibold">{t("primaryColor")}</h3>
-              <Button
+              <SafeButton
                 variant="text"
-                size="sm"
-                className="text-on-surface-variant hover:text-on-surface"
+                className="text-on-surface-variant hover:text-on-surface !min-h-10 !px-3 shrink-0"
                 startContent={<IcBaselineRestartAlt className="size-4" />}
-                onPress={handleReset}
+                onClick={handleReset}
               >
                 {t("reset")}
-              </Button>
+              </SafeButton>
             </div>
             <p className="text-sm text-on-surface-variant">
               {t("primaryColorDesc")}
@@ -169,7 +169,7 @@ export const AppearanceTab = memo(() => {
               style={{ backgroundColor: swatchColor }}
               onClick={() => handleSwatchClick(swatchColor)}
               className={clsx(
-                "size-10 rounded-full transition-all duration-200 border-4",
+                "size-11 rounded-full transition-all duration-200 border-4 touch-manipulation cursor-pointer",
                 localColor === swatchColor
                   ? "border-on-surface scale-110 shadow-lg"
                   : "border-transparent hover:scale-105",

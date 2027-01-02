@@ -161,13 +161,16 @@ export const SettingsField = memo(
 
         case "switch":
           return (
-            <Switch
-              size="lg"
-              onChange={(e) => handleFieldChange(e.target.checked as T)}
-              isSelected={localValue as boolean}
-              name={config.key}
-              isDisabled={disabled}
-            />
+            <span className="flex items-center justify-center min-w-12 min-h-12 -my-2">
+              <Switch
+                size="lg"
+                aria-label={config.label}
+                onValueChange={(checked) => handleFieldChange(checked as T)}
+                isSelected={localValue as boolean}
+                name={config.key}
+                isDisabled={disabled}
+              />
+            </span>
           );
 
         default:
@@ -176,18 +179,18 @@ export const SettingsField = memo(
     };
 
     return (
-      <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between py-2 border-b border-outline-variant/30 last:border-0 last:pb-0 first:pt-0">
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-center justify-between py-2 border-b border-outline-variant/30 last:border-0 last:pb-0 first:pt-0">
         <div className="flex-1 min-w-0">
-          <p className="text-base font-semibold text-on-surface">
+          <p className="text-base font-semibold text-on-surface break-words">
             {config.label}
           </p>
-          <p className="text-sm font-normal text-on-surface-variant max-w-xl">
+          <p className="text-sm font-normal text-on-surface-variant max-w-xl break-words">
             {config.description}
           </p>
         </div>
         <div
           className={clsx(
-            "flex justify-start min-w-[200px] md:justify-end",
+            "flex justify-start sm:justify-end w-full sm:w-auto sm:min-w-[200px]",
             disabled && "opacity-50",
           )}
         >
